@@ -1,0 +1,9 @@
+# Modulo 0x0D: el bateador de cerca, mujer (equipo HZ)
+D 0x8000 0x9C00 bateador_derecho2  Siete posturas de la bateadora derecha: 1024 bytes cada una, 32 sprites de 16x16
+F 0x8000 16
+D 0x9C00 0xA000 sin_usar_a2  Un hueco que no se lee
+F 0x9C00 16
+D 0xA000 0xBC00 bateador_zurdo2  Siete posturas de la zurda
+F 0xA000 16
+D 0xBC00 0xC000 sin_usar_b2  Otro hueco que no se lee
+F 0xBC00 16

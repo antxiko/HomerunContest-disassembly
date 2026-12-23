@@ -1,0 +1,6 @@
+# Modulo 0x0B: una lanzadora. El programa no lee nunca este banco
+D 0x8000 0xA000 lanzadora_diestra  Posturas de una mujer, en el formato del 0x0A y con el uniforme de la bateadora del 0x0D
+F 0x8000 16
+D 0xA000 0xC000 lanzadora_zurda  Y las de la zurda
+F 0xA000 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

@@ -1,0 +1,6 @@
+# Modulo 0x0A: el lanzador de cerca
+D 0x8000 0xA000 lanzador_diestro  16 huecos de 32 por 32 con las posturas del lanzador diestro, a la VRAM 0x9C00
+F 0x8000 16
+D 0xA000 0xC000 lanzador_zurdo  Y las del zurdo
+F 0xA000 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

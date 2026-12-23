@@ -1,0 +1,52 @@
+# Modulo 0x00: el sector 0. La BIOS del disco lo lee en 0xC000 y lo llama en 0xC01E.
+D 0xC000 0xC01E cabecera_disco  Salto y nombre ("compile2"), y los datos del formato: 512 bytes por sector, 2 por bloque, 112 entradas, 1440 sectores, 0xF9
+B 0xC01E ===== ARRANQUE DEL DISQUETE =====
+L 0xC01E arranque  La BIOS lo llama dos veces: la primera, sin acarreo, vuelve
+C 0xC01F HL = el puntero a la rutina de error del disco: se guarda para el cargador
+C 0xC022 y DE, la rutina que para el motor, dentro del `call` de C080
+C 0xC026 los errores, a C080
+C 0xC02B los cinco bytes de H.KEYI de la BIOS
+C 0xC036 toda la RAM que deje el disco
+C 0xC03A reinicia el disco
+C 0xC03F funcion 0x1B: datos de la unidad
+C 0xC046 a C100
+C 0xC04E la unidad actual
+C 0xC054 tres sectores
+C 0xC056 desde el 13: el cargador
+C 0xC059 funcion 0x2F: leer sectores
+C 0xC060 la ranura de la RAM, sin buscar
+C 0xC063 con una rutina propia para los errores
+C 0xC067 entrada 0 del cargador: se prepara y pone RAM en 0x4000
+C 0xC06A desde el sector 16
+C 0xC06D a 0x4000
+C 0xC070 30 sectores: el programa
+C 0xC074 entrada 3 del cargador: del disco a la RAM
+C 0xC077 ya sin rutina propia
+C 0xC07B al programa
+D 0xC07E 0xC080 error_puntero0  Donde esta la rutina de error de aqui abajo
+L 0xC080 error_arranque  Para el motor, ensena "boot error" y el numero, y espera una tecla
+C 0xC080 el destino lo escribe C022
+C 0xC083 el numero del error
+C 0xC08D funcion 9: ensena un texto
+C 0xC092 funcion 7: espera una tecla
+C 0xC097 y vuelve a leer desde C036
+L 0xC099 hexa  A en dos cifras hexadecimales
+L 0xC0A2 hexa_cifra  Una
+L 0xC0AA hexa_pon  Al texto
+D 0xC0AF 0xC0D2 t_error  "boot error", el numero, y "set disk & hit any key"
+D 0xC0D2 0xC200 relleno0  Ceros
+L 0xC036 arranque_C036
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0xc02e 0xC81E H.KEYI de la BIOS
+C 0xc03c BDOS
+C 0xc043 BDOS
+C 0xc04b BDOS
+C 0xc050 BDOS
+C 0xc05b BDOS
+C 0xc078 b01 c_prepara
+C 0xc087 hexa: A en dos cifras hexadecimales
+C 0xc08f BDOS
+C 0xc094 BDOS
+C 0xc09a la cifra alta
+C 0xc09e hexa_cifra: Una
+C 0xc0a6 hexa_pon: Al texto

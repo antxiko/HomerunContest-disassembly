@@ -1,0 +1,5 @@
+0xc01e
+0xc080  # rutina de error del disco: puntero en 0xC07E
+!ajeno 0xc067
+!ajeno 0xc074
+!ajeno 0xc078

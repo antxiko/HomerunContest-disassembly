@@ -1,0 +1,8 @@
+# Modulo 0x0E: sprites de las dos vistas
+D 0x8000 0x9400 figuras  Defensores de la vista de lejos: 16x16, cada figura dos sprites; a la VRAM 0xBC00
+F 0x8000 16
+D 0x9400 0xA000 relleno_e  Ceros
+D 0xA000 0xA400 figuras_cerca  Receptor y bola de la vista de cerca, a los ocho juegos de patrones
+F 0xA000 16
+D 0xA400 0xC000 relleno_e2  0xE5, como lo deja el formateo
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

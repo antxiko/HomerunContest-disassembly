@@ -1,0 +1,3 @@
+# Modulo 0x07: las casillas de Aozora
+D 0x8000 0xC000 casillas_aozora  Las del campo de Aozora, igual
+F 0x8000 16

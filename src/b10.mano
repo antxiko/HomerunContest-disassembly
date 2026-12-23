@@ -1,0 +1,5 @@
+# Modulo 0x10: una version anterior del bateador. El programa no lee nunca este banco.
+D 0x8000 0xA000 bateador_viejo  Las posturas del 0x0C, con algunos trozos distintos
+F 0x8000 16
+D 0xA000 0xC000 bateador_viejo2  Y las del zurdo
+F 0xA000 16

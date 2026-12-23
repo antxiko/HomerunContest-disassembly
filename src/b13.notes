@@ -1,0 +1,7 @@
+# Modulo 0x13: los sectores 1376 y 1377. El juego no los lee: son los que usa el cartucho Family Stadium.
+D 0x0000 0x0008 marca_liga  "FSDATA-H"
+D 0x0008 0x0010 marca_liga2  Ocho `ret`, por si alguien arranca con el sector
+D 0x0010 0x0250 plantilla_h  36 bateadores de reserva para el cartucho, dos por equipo: nombre (5), equipo, lado, media (2), jonrones y velocidad
+F 0x0010 16
+D 0x0250 0x0400 relleno13  Lo que queda del segundo sector
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

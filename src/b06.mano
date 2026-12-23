@@ -1,0 +1,3 @@
+# Modulo 0x06: las casillas de Dome
+D 0x8000 0xC000 casillas_dome  Las casillas del campo de Dome: 256 por 128 puntos, a la VRAM 0x4000
+F 0x8000 16

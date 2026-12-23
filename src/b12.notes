@@ -1,0 +1,10 @@
+# Modulo 0x12: los sectores 1 a 12, lo que quedo del formateo. El juego no los lee.
+D 0x0000 0x0600 fat1  La primera tabla de bloques: vacia (F9 FF FF)
+F 0x0000 16
+D 0x0600 0x0A00 fat2  La segunda, igual
+F 0x0600 16
+D 0x0A00 0x0C00 resto_pc98  Lo que habia antes en este sector: un trozo de programa de arranque para el 8086, con la marca "IPL1" del PC-98
+F 0x0A00 16
+D 0x0C00 0x1800 directorio  El directorio, vacio: 0 y 0xE5 en cada entrada de 32 bytes
+F 0x0C00 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

@@ -1,0 +1,4 @@
+0x4000
+0x5167  # H.KEYI, puesto en 401E
+0x5a13  # vuelta de cada actor (push en 5A11)
+0x5a4a  # vuelta de cada actor (push en 5A48)

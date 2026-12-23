@@ -1,0 +1,11 @@
+# Modulo 0x04: las pantallas de los menus, en casillas
+D 0x8000 0x8300 pantalla_titulo1  La mitad del titulo que entra de lado: 24 filas de 32 casillas
+F 0x8000 16
+D 0x8300 0x8600 pantalla_titulo2  La otra mitad, con los tres modos
+F 0x8300 16
+D 0x8600 0x8900 pantalla_resultado  La del resultado
+F 0x8600 16
+D 0x8900 0x8C00 pantalla_listas  La de elegir bateador, lanzador y estadio
+F 0x8900 16
+D 0x8C00 0xC000 relleno4  0xE5, como lo deja el formateo
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

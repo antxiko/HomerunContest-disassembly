@@ -1,0 +1,5 @@
+# Modulo 0x09: los rotulos
+D 0x8000 0xA800 rotulos_dibujo  Los rotulos de la jugada y las letras: 256 por 80, a la VRAM 0xD000
+F 0x8000 16
+D 0xA800 0xC000 relleno9  Ceros
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

@@ -1,0 +1,472 @@
+# Modulo 0x01: el cargador, sectores 13 a 15, corre en 0xC100. La biblioteca de disco que tambien lleva el cartucho Family Stadium.
+L 0xC14A bdos_guarda  Llama al disco guardando los registros; nadie la usa
+B 0xC14D ===== LLAMAR AL DISCO =====
+L 0xC14D bdos  Funcion C del disco, con los ganchos de antes y las interrupciones puestas
+C 0xC14F aun sin errores
+C 0xC152 el H.KEYI de la BIOS
+C 0xC155 las interrupciones, como las espera el disco
+C 0xC159 BDOS
+C 0xC15D ¿ha habido error?
+C 0xC163 el del juego
+L 0xC169 bdos_error  Error: recupera las ranuras y la pila de quien llamo, y vuelve con acarreo
+C 0xC169 la BIOS y la RAM, otra vez en su sitio
+C 0xC16C cuantas llamadas habia una dentro de otra
+C 0xC176 que pare el motor
+C 0xC17C la pila y los registros de quien llamo
+C 0xC18E no ha podido
+L 0xC192 error_disco2  La llama el disco cuando falla
+C 0xC196 el segundo error seguido: fuera
+C 0xC19B 1 protegido, 2 sin disquete, 3 otro, 4 no es un disquete valido
+L 0xC1AD error_disco3  A la rutina del juego, si la hay
+C 0xC1B5 4: que lo deje
+L 0xC1B9 guarda_registros  Los registros y la pila de quien llama, por si hay error
+C 0xC1C7 la pila, sin contar esta vuelta
+L 0xC1D1 tras_error  Si la vez anterior hubo error, vuelve a empezar con el disco
+L 0xC1DA tras_error1  Lo prepara de nuevo
+C 0xC1E2 reinicia
+C 0xC1E7 y mira la unidad
+B 0xC33C ===== SECTORES =====
+L 0xC33C lee_sectores  Lee B sectores desde el HL, a DE; A = unidad (0, la de siempre)
+C 0xC34A funcion 0x1A: a donde
+C 0xC358 0x2F: leer sectores
+L 0xC362 escribe_sectores  Escribe B sectores desde el DE, con lo que haya en HL
+C 0xC371 funcion 0x1A: de donde
+C 0xC37F 0x30: escribir sectores
+L 0xC389 reinicia_disco_g  Con los registros guardados; nadie la usa
+L 0xC38C reinicia_disco  Funciones 0x0D y 0x1A
+L 0xC39A cuantas_unidades  Funcion 0x18; nadie la usa
+C 0xC3A2 un bit por unidad
+L 0xC3A5 cuantas_unidades1  Busca el primer hueco
+C 0xC3A8 el primero a cero...
+L 0xC3AD cuantas_unidades2  Esas
+L 0xC3B0 elige_unidad  Funcion 0x0E; nadie la usa
+C 0xC3B6 desde 0
+L 0xC3BF que_unidad  Funcion 0x19; nadie la usa
+C 0xC3C7 desde 1
+L 0xC3CD comprueba_si  Verificar al escribir; nadie la usa
+C 0xC3D0 verificando
+L 0xC3D4 comprueba_no  Sin verificar; nadie la usa
+C 0xC3D7 sin verificar
+L 0xC3D9 comprueba_pon  Funcion 0x2E
+L 0xC3DF espacio_g  Con los registros guardados; nadie la usa
+L 0xC3E2 espacio  Funcion 0x1B: datos de la unidad; con acarreo, no hay
+C 0xC3EE 0xFF: esa unidad no existe
+C 0xC3F0 el acarreo, al reves
+L 0xC3F5 unidad  De 1, 2... a 0, 1...
+C 0xC3F8 desde 0
+L 0xC3FA unidad_actual  Con 0, la de siempre
+B 0xC406 ===== PREPARAR =====
+L 0xC406 prepara_disco  Con acarreo, HL es una rutina propia para los errores
+L 0xC40C prepara_disco1  `ret` o `jp` en C810
+C 0xC41B el H.KEYI del juego
+C 0xC434 la primera vez, como si hubiera habido error
+L 0xC438 ranuras  La BIOS en 0 y la RAM en 0x4000
+C 0xC43B la BIOS, en 0
+C 0xC443 la RAM, en 0x4000
+B 0xC449 ===== COPIAR ENTRE RANURAS (nadie lo usa) =====
+L 0xC449 copia_de  Copia BC bytes desde la ranura A
+L 0xC454 copia_de1  Uno, con RDSLT
+C 0xC454 uno a uno
+C 0xC461 el siguiente
+C 0xC464 ¿quedan?
+L 0xC469 copia_a  Copia BC bytes a la ranura A
+L 0xC476 copia_a1  Uno, con WRSLT
+C 0xC484 el siguiente
+C 0xC487 ¿quedan?
+L 0xC48C copia_ranura  Poniendo la ranura en su ventana y copiando de una vez
+C 0xC495 la que habia
+C 0xC49E pone la pedida
+C 0xC4A6 de una vez
+C 0xC4B6 y la vuelve a poner
+L 0xC4BC ranura_de  Con 0xFF, la que haya en esa ventana
+L 0xC4C5 ranura_de1  ¿Es la primera ventana?
+C 0xC4C7 ¿la primera ventana?
+C 0xC4C9 con el indicador de cero, se puede leer directamente
+B 0xC4CC ===== INTERRUPCIONES =====
+L 0xC4CC para_motor  Un segundo con las interrupciones de la BIOS, para que el disco pare el motor
+L 0xC4D2 para_motor1  60 cuadros
+C 0xC4D5 un cuadro
+L 0xC4DE int_disco  Interrupcion de cuadro si, de linea no
+C 0xC4E9 sin la de linea
+C 0xC4F2 y con la de cuadro
+C 0xC4F7 R#1
+C 0xC4FD R#0
+L 0xC506 gancho_juego  H.KEYI del juego
+L 0xC50D gancho_bios  H.KEYI de la BIOS
+L 0xC512 gancho_pon  Lo copia
+C 0xC515 cinco bytes
+C 0xC518 nadie debe interrumpir a medias
+L 0xC51E sale  Una llamada menos; en la ultima, para el motor
+L 0xC52B entra  Una llamada mas
+L 0xC532 entra_menos  Una menos
+L 0xC537 entra_pon  La apunta
+L 0xC53C ranura_ventana  La ranura apuntada para la ventana de A; nadie la usa
+L 0xC54C ranura_v2  0x8000
+L 0xC550 ranura_v1  0x4000
+L 0xC554 ranura_v0  0
+L 0xC558 ranura_real  La que hay puesta de verdad, con su subranura
+C 0xC558 los dos bits altos de la direccion: la ventana
+C 0xC55D RSLREG, entre ranuras
+L 0xC56D ranura_real1  Dos bits mas alla
+L 0xC56F ranura_real2  La primaria
+C 0xC571 la ranura primaria
+C 0xC57A ¿ampliada?
+C 0xC580 SLTTBL: la secundaria
+L 0xC589 ranura_real3  Dos bits mas alla
+L 0xC58B ranura_real4  La secundaria
+C 0xC591 ampliada
+L 0xC594 ranura_real5  Ya
+B 0xC100 ===== ENTRADAS =====
+L 0xC100 c_prepara  Todo listo; la usa el arranque
+L 0xC103 c_lee  Lee sectores; la usa el programa
+L 0xC106 c_escribe  Escribe sectores; nadie la usa
+L 0xC109 c_lee_ranura  Lee sectores a otra ranura; la usa el arranque
+L 0xC10C c_escribe_ranura  Escribe desde otra ranura; nadie la usa
+L 0xC10F c_elige  Elige unidad; nadie la usa
+L 0xC112 c_cual  Que unidad; nadie la usa
+L 0xC115 c_reinicia  Reinicia; nadie la usa
+L 0xC118 c_cuantas  Cuantas unidades; nadie la usa
+L 0xC11B c_espacio  Datos de la unidad; nadie la usa
+L 0xC11E c_sin  Sin verificar; nadie la usa
+L 0xC121 c_con  Verificando; nadie la usa
+L 0xC124 c_ranura  La ranura de verdad; nadie la usa
+L 0xC127 c_ventana  La ranura apuntada; nadie la usa
+L 0xC12A c_copia_a  Copia a una ranura; nadie la usa
+L 0xC12D c_copia_de  Copia desde una ranura; nadie la usa
+L 0xC130 c_suelta  Espera a que no quede ninguna tecla; nadie la usa
+L 0xC133 c_bdos  Una funcion del disco; nadie la usa
+L 0xC136 c_para  Para el motor; nadie la usa
+L 0xC139 c_lee_vram  Lee sectores a la VRAM; nadie la usa
+D 0xC13C 0xC14A firma  "88/09/29-pochi": la fecha y quien lo hizo
+D 0xC190 0xC192 error_puntero  Donde esta la rutina de error: el cargador deja esta direccion en el puntero del disco
+B 0xC1F2 ===== SECTORES CON OTRA RANURA =====
+L 0xC1F2 escribe_ranura  Escribe B sectores desde la direccion HL de la ranura C, uno a uno por C828; nadie la usa
+L 0xC20D escribe_ranura1  Un sector
+C 0xC20D de uno en uno
+L 0xC217 escribe_ranura2  Lo que queda
+L 0xC25B lee_ranura  Lee B sectores desde el HL y los deja en DE de la ranura C, uno a uno por C828
+L 0xC276 lee_ranura1  Un sector
+C 0xC279 512 bytes
+C 0xC288 a su sitio
+C 0xC28E y al siguiente
+L 0xC29D lee_vram  Lee B sectores y los manda a la VRAM; nadie la usa
+L 0xC2BA lee_vram1  Un sector
+C 0xC2CD un byte a la VRAM; el puerto lo pone C31D
+L 0xC2DF lee_vram2  Los 512 siguientes
+L 0xC2ED sector_a_c828  El sector, al almacen de C828
+L 0xC2F7 sector_a_c8281  Uno
+L 0xC308 sector_siguiente  Suma los leidos y mira si quedan
+L 0xC31D vram_pon  Prepara la VRAM para escribir en C80C, con la pagina de C807
+B 0xC595 ===== UTILIDADES =====
+L 0xC595 espera_suelta  Espera a que no quede ninguna tecla; nadie la usa
+L 0xC59B espera_suelta1  Con la funcion 6 del disco, tres veces
+L 0xC5A8 busca_ram  Que ranura tiene RAM en 0 y en 0x4000, y apunta las de 0x8000 y 0xC000
+C 0xC5A8 la ventana 0
+C 0xC5B1 la 0x4000
+C 0xC5BA la 0x8000 y la 0xC000 ya son RAM
+L 0xC5CC busca_ram_en  Prueba todas las ranuras para la ventana de A
+L 0xC5D4 busca_ram1  Una
+L 0xC5E0 busca_ram2  La anterior
+L 0xC5EE ranura_vale  Si es una subranura, solo si la ranura esta ampliada
+L 0xC602 ranura_vale1  Si
+L 0xC607 ranura_vale2  Sin ampliar, solo la primera
+L 0xC60E hay_ram  ¿Se puede escribir en ella?
+C 0xC61E "ab": una ROM con esa marca no se toca
+L 0xC62E hay_ram1  Cuatro trozos de 4 KB
+L 0xC630 hay_ram2  Escribe lo contrario, mira y lo repone
+L 0xC660 hay_ram_no  No
+D 0xC662 0xC700 relleno_c  Ceros
+L 0xC2CD lee_vram1_C2CD
+L 0xC342 lee_sectores_C342
+L 0xC368 escribe_sectores_C368
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0xc100 prepara_disco: Con acarreo, HL es una rutina propia para los errores
+C 0xc103 lee_sectores: Lee B sectores desde el HL, a DE
+C 0xc106 escribe_sectores: Escribe B sectores desde el DE, con lo que haya en HL
+C 0xc109 lee_ranura: Lee B sectores desde el HL y los deja en DE de la ranura C, uno a uno 
+C 0xc10c escribe_ranura: Escribe B sectores desde la direccion HL de la ranura C, uno a uno por
+C 0xc10f elige_unidad: Funcion 0x0E
+C 0xc112 que_unidad: Funcion 0x19
+C 0xc115 reinicia_disco_g: Con los registros guardados
+C 0xc118 cuantas_unidades: Funcion 0x18
+C 0xc11b espacio_g: Con los registros guardados
+C 0xc11e comprueba_no: Sin verificar
+C 0xc121 comprueba_si: Verificar al escribir
+C 0xc124 ranura_real: La que hay puesta de verdad, con su subranura
+C 0xc127 ranura_ventana: La ranura apuntada para la ventana de A
+C 0xc12a copia_a: Copia BC bytes a la ranura A
+C 0xc12d copia_de: Copia BC bytes desde la ranura A
+C 0xc130 espera_suelta: Espera a que no quede ninguna tecla
+C 0xc133 bdos_guarda: Llama al disco guardando los registros
+C 0xc136 para_motor: Un segundo con las interrupciones de la BIOS, para que el disco pare e
+C 0xc139 lee_vram: Lee B sectores y los manda a la VRAM
+C 0xc14a guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc161 bdos_error: Error
+C 0xc172 0xC81D llamadas al disco en marcha
+C 0xc179 gancho_juego: H.KEYI del juego
+C 0xc180 0xC814 A de quien llamo
+C 0xc183 0xC815 BC
+C 0xc187 0xC817 DE
+C 0xc18b 0xC819 HL
+C 0xc193 0xC813 error del disco
+C 0xc197 bdos_error: Error
+C 0xc1a0 error_disco3: A la rutina del juego, si la hay
+C 0xc1a5 error_disco3: A la rutina del juego, si la hay
+C 0xc1aa error_disco3: A la rutina del juego, si la hay
+C 0xc1b2 0xC813 error del disco
+C 0xc1b9 0xC814 A de quien llamo
+C 0xc1bc 0xC815 BC
+C 0xc1c0 0xC817 DE
+C 0xc1c4 0xC819 HL
+C 0xc1c8 0xC81B SP
+C 0xc1cd 0xC819 HL
+C 0xc1d1 guarda A
+C 0xc1d2 0xC813 error del disco
+C 0xc1d6 tras_error1: Lo prepara de nuevo
+C 0xc1d8 guarda A
+C 0xc1da guarda A
+C 0xc1df entra: Una llamada mas
+C 0xc1ea entra_menos: Una menos
+C 0xc1f2 guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc1f5 tras_error: Si la vez anterior hubo error, vuelve a empezar con el disco
+C 0xc1f8 entra: Una llamada mas
+C 0xc1fb 0xC806 unidad
+C 0xc1ff 0xC808 disco: sectores que quedan
+C 0xc203 0xC807 disco: ranura, o pagina de la VRAM
+C 0xc206 0xC80C disco: a donde o de donde
+C 0xc209 0xC80A disco: sector
+C 0xc20f 0xC808 disco: sectores que quedan
+C 0xc214 escribe_ranura2: Lo que queda
+C 0xc217 0xC809 disco: sectores de esta vez
+C 0xc21f 0xC828 almacen de un sector
+C 0xc222 0xC80C disco: a donde o de donde
+C 0xc225 0xC807 disco: ranura, o pagina de la VRAM
+C 0xc228 copia_de: Copia BC bytes desde la ranura A
+C 0xc22b 0xC80C disco: a donde o de donde
+C 0xc22e 0xC808 disco: sectores que quedan
+C 0xc232 0xC80A disco: sector
+C 0xc236 0xC828 almacen de un sector
+C 0xc239 0xC806 unidad
+C 0xc23c escribe_sectores_C368
+C 0xc23f 0xC80A disco: sector
+C 0xc242 0xC809 disco: sectores de esta vez
+C 0xc249 0xC80A disco: sector
+C 0xc24c 0xC808 disco: sectores que quedan
+C 0xc250 0xC808 disco: sectores que quedan
+C 0xc253 escribe_ranura1: Un sector
+C 0xc256 sale: Una llamada menos
+C 0xc25b guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc25e tras_error: Si la vez anterior hubo error, vuelve a empezar con el disco
+C 0xc261 entra: Una llamada mas
+C 0xc264 0xC806 unidad
+C 0xc268 0xC808 disco: sectores que quedan
+C 0xc26c 0xC807 disco: ranura, o pagina de la VRAM
+C 0xc26f 0xC80C disco: a donde o de donde
+C 0xc273 0xC80A disco: sector
+C 0xc276 sector_a_c828: El sector, al almacen de C828
+C 0xc281 0xC828 almacen de un sector
+C 0xc284 0xC80C disco: a donde o de donde
+C 0xc28b copia_a: Copia BC bytes a la ranura A
+C 0xc292 sector_siguiente: Suma los leidos y mira si quedan
+C 0xc295 lee_ranura1: Un sector
+C 0xc298 sale: Una llamada menos
+C 0xc29d guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc2a0 tras_error: Si la vez anterior hubo error, vuelve a empezar con el disco
+C 0xc2a3 entra: Una llamada mas
+C 0xc2a6 0xC806 unidad
+C 0xc2aa 0xC808 disco: sectores que quedan
+C 0xc2ad 0xC80A disco: sector
+C 0xc2b1 0xC807 disco: ranura, o pagina de la VRAM
+C 0xc2b6 0xC80C disco: a donde o de donde
+C 0xc2ba sector_a_c828: El sector, al almacen de C828
+C 0xc2bd vram_pon: Prepara la VRAM para escribir en C80C, con la pagina de C807
+C 0xc2c0 0xC808 disco: sectores que quedan
+C 0xc2c8 0xC828 almacen de un sector
+C 0xc2cc guarda A
+C 0xc2d3 lee_vram1_C2CD
+C 0xc2d6 guarda A
+C 0xc2d7 0xC80C disco: a donde o de donde
+C 0xc2dc lee_vram2: Los 512 siguientes
+C 0xc2df 0xC80C disco: a donde o de donde
+C 0xc2e2 sector_siguiente: Suma los leidos y mira si quedan
+C 0xc2e5 lee_vram1: Un sector
+C 0xc2e8 sale: Una llamada menos
+C 0xc2ef 0xC808 disco: sectores que quedan
+C 0xc2f4 sector_a_c8281: Uno
+C 0xc2f7 0xC809 disco: sectores de esta vez
+C 0xc2fb 0xC828 almacen de un sector
+C 0xc2fe 0xC80A disco: sector
+C 0xc301 0xC806 unidad
+C 0xc304 lee_sectores_C342
+C 0xc308 0xC80A disco: sector
+C 0xc30b 0xC809 disco: sectores de esta vez
+C 0xc312 0xC80A disco: sector
+C 0xc315 0xC808 disco: sectores que quedan
+C 0xc319 0xC808 disco: sectores que quedan
+C 0xc31d 0xC80C disco: a donde o de donde
+C 0xc325 x2
+C 0xc326 x2
+C 0xc327 0xC807 disco: ranura, o pagina de la VRAM
+C 0xc32a 0x0007 el puerto del VDP
+C 0xc33c guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc33f tras_error: Si la vez anterior hubo error, vuelve a empezar con el disco
+C 0xc342 entra: Una llamada mas
+C 0xc345 0xC806 unidad
+C 0xc34c bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc351 0xC806 unidad
+C 0xc354 unidad: De 1, 2... a 0, 1...
+C 0xc35a bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc35d sale: Una llamada menos
+C 0xc362 guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc365 tras_error: Si la vez anterior hubo error, vuelve a empezar con el disco
+C 0xc368 entra: Una llamada mas
+C 0xc36b 0xC806 unidad
+C 0xc373 bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc378 0xC806 unidad
+C 0xc37b unidad: De 1, 2... a 0, 1...
+C 0xc381 bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc384 sale: Una llamada menos
+C 0xc389 guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc38e bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc391 0xC828 almacen de un sector
+C 0xc396 bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc39a guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc39f bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc3aa cuantas_unidades1: Busca el primer hueco
+C 0xc3b0 guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc3b3 0xC806 unidad
+C 0xc3ba bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc3bf guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc3c4 bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc3c8 0xC806 unidad
+C 0xc3cd guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc3d2 comprueba_pon: Funcion 0x2E
+C 0xc3d4 guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc3db bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc3df guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc3e2 entra: Una llamada mas
+C 0xc3e5 0xC806 unidad
+C 0xc3eb bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc3f1 sale: Una llamada menos
+C 0xc3f6 unidad_actual: Con 0, la de siempre
+C 0xc3ff bdos: Funcion C del disco, con los ganchos de antes y las interrupciones pue
+C 0xc408 prepara_disco1: `ret` o `jp` en C810
+C 0xc40c 0xC810 `ret` o `jp` a la rutina de errores
+C 0xc40f 0xC811 la rutina de errores
+C 0xc412 0xC80E puntero a la rutina de error del disco
+C 0xc41e 0xC823 H.KEYI del juego
+C 0xc426 0xC800 ranura que se prueba
+C 0xc42a busca_ram: Que ranura tiene RAM en 0 y en 0x4000, y apunta las de 0x8000 y 0xC000
+C 0xc42e 0xC800 ranura que se prueba
+C 0xc431 0xC81D llamadas al disco en marcha
+C 0xc435 0xC813 error del disco
+C 0xc438 0xFCC1 EXPTBL
+C 0xc43d ENASLT
+C 0xc440 0xC803 de la 0x4000
+C 0xc445 ENASLT
+C 0xc44c ranura_de: Con 0xFF, la que haya en esa ventana
+C 0xc44f copia_ranura: Poniendo la ranura en su ventana y copiando de una vez
+C 0xc451 0xC801 ranura
+C 0xc457 0xC801 ranura
+C 0xc45a RDSLT
+C 0xc466 copia_de1: Uno, con RDSLT
+C 0xc46d ranura_de: Con 0xFF, la que haya en esa ventana
+C 0xc471 copia_ranura: Poniendo la ranura en su ventana y copiando de una vez
+C 0xc473 0xC801 ranura
+C 0xc47b 0xC801 ranura
+C 0xc47e WRSLT
+C 0xc489 copia_a1: Uno, con WRSLT
+C 0xc498 0xC801 ranura
+C 0xc4a2 cambia de registros
+C 0xc4aa cambia de registros
+C 0xc4ab 0xC801 ranura
+C 0xc4ae 0xFCC0 EXPTBL, menos uno: la ranura de la BIOS
+C 0xc4bf ranura_de1: ¿Es la primera ventana?
+C 0xc4c2 ranura_ventana: La ranura apuntada para la ventana de A
+C 0xc4cc gancho_bios: H.KEYI de la BIOS
+C 0xc4d2 int_disco: Interrupcion de cuadro si, de linea no
+C 0xc4d7 para_motor1: 60 cuadros
+C 0xc4da gancho_juego: H.KEYI del juego
+C 0xc4e0 0x0007 el puerto del VDP
+C 0xc4e6 0xF3DF copia de R#0
+C 0xc4eb 0xF3DF copia de R#0
+C 0xc4ef 0xF3E0 copia de R#1
+C 0xc4f4 0xF3E0 copia de R#1
+C 0xc4f9 R#1
+C 0xc506 guarda A
+C 0xc507 cambia de registros
+C 0xc508 0xC823 H.KEYI del juego
+C 0xc50b gancho_pon: Lo copia
+C 0xc50d guarda A
+C 0xc50e cambia de registros
+C 0xc50f 0xC81E H.KEYI de la BIOS
+C 0xc512 0xFD9A H.KEYI
+C 0xc51b cambia de registros
+C 0xc51c guarda A
+C 0xc51f 0xC81D llamadas al disco en marcha
+C 0xc523 0xC81D llamadas al disco en marcha
+C 0xc526 para_motor: Un segundo con las interrupciones de la BIOS, para que el disco pare e
+C 0xc52b guarda A
+C 0xc52c 0xC81D llamadas al disco en marcha
+C 0xc530 entra_pon: La apunta
+C 0xc532 guarda A
+C 0xc533 0xC81D llamadas al disco en marcha
+C 0xc537 0xC81D llamadas al disco en marcha
+C 0xc53a guarda A
+C 0xc53e ranura_v0: 0
+C 0xc542 ranura_v1: 0x4000
+C 0xc546 ranura_v2: 0x8000
+C 0xc548 0xC805 de la 0xC000
+C 0xc54c 0xC804 de la 0x8000
+C 0xc550 0xC803 de la 0x4000
+C 0xc554 0xC802 ranura de la ventana 0
+C 0xc565 CALSLT
+C 0xc56b ranura_real2: La primaria
+C 0xc56f ranura_real1: Dos bits mas alla
+C 0xc576 0xFCC1 EXPTBL
+C 0xc57e ranura_real5: Ya
+C 0xc587 ranura_real4: La secundaria
+C 0xc58b ranura_real3: Dos bits mas alla
+C 0xc595 guarda_registros: Los registros y la pila de quien llama, por si hay error
+C 0xc59e BDOS
+C 0xc5a3 espera_suelta: Espera a que no quede ninguna tecla
+C 0xc5a5 espera_suelta1: Con la funcion 6 del disco, tres veces
+C 0xc5aa busca_ram_en: Prueba todas las ranuras para la ventana de A
+C 0xc5ad 0xC802 ranura de la ventana 0
+C 0xc5b3 busca_ram_en: Prueba todas las ranuras para la ventana de A
+C 0xc5b6 0xC803 de la 0x4000
+C 0xc5bc ranura_real: La que hay puesta de verdad, con su subranura
+C 0xc5bf 0xC804 de la 0x8000
+C 0xc5c4 ranura_real: La que hay puesta de verdad, con su subranura
+C 0xc5c7 0xC805 de la 0xC000
+C 0xc5cc 0xC801 ranura
+C 0xc5d1 0xC800 ranura que se prueba
+C 0xc5d4 ranura_vale: Si es una subranura, solo si la ranura esta ampliada
+C 0xc5d7 busca_ram2: La anterior
+C 0xc5d9 hay_ram: ¿Se puede escribir en ella?
+C 0xc5dc 0xC800 ranura que se prueba
+C 0xc5e0 0xC800 ranura que se prueba
+C 0xc5e6 0xC800 ranura que se prueba
+C 0xc5e9 busca_ram1: Una
+C 0xc5ee 0xC800 ranura que se prueba
+C 0xc5f7 0xFCC1 EXPTBL
+C 0xc5fc ranura_vale2: Sin ampliar, solo la primera
+C 0xc602 0xC800 ranura que se prueba
+C 0xc60a ranura_vale1: Si
+C 0xc60e 0xC801 ranura
+C 0xc618 0xC800 ranura que se prueba
+C 0xc61b RDSLT
+C 0xc620 hay_ram1: Cuatro trozos de 4 KB
+C 0xc623 0xC800 ranura que se prueba
+C 0xc626 RDSLT
+C 0xc62b hay_ram_no: No
+C 0xc630 0xC800 ranura que se prueba
+C 0xc634 RDSLT
+C 0xc63c 0xC800 ranura que se prueba
+C 0xc63f WRSLT
+C 0xc642 0xC800 ranura que se prueba
+C 0xc645 RDSLT
+C 0xc64c 0xC800 ranura que se prueba
+C 0xc64f WRSLT
+C 0xc656 hay_ram_no: No
+C 0xc65c hay_ram2: Escribe lo contrario, mira y lo repone

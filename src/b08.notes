@@ -1,0 +1,6 @@
+# Modulo 0x08: el titulo y el resultado
+D 0x8000 0xA000 titulo_dibujo  Mas dibujos del titulo: 256 por 64, a la VRAM 0xB000
+F 0x8000 16
+D 0xA000 0xC000 resultado_dibujo  Los del resultado: 256 por 64, a la VRAM 0x9C00
+F 0xA000 16
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

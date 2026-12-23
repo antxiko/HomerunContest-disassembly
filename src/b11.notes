@@ -1,0 +1,3305 @@
+# Modulo 0x11: el programa, sectores 16 a 45, corre en 0x4000. Menus, reglas, camara, sprites, mandos y los actores de las dos vistas.
+B 0x4000 ===== ARRANQUE =====
+L 0x4000 inicio  Borra la RAM, prepara el disco, el VDP y el sonido, y sube los dibujos que siempre estan en la VRAM
+C 0x4001 la pila, debajo de la cola del VDP
+C 0x4004 de CC00 a CFFF a cero
+C 0x4011 y de D000 a D7FF, la cola
+C 0x401E `pop af` y `jp`: quien llamo a H.KEYI no sigue con la interrupcion de la BIOS
+C 0x4024 a 5167
+C 0x403D ultima partida: ganada
+C 0x4040 sin partida que continuar: estadio 0,
+C 0x4043 bateador 0
+C 0x4046 y lanzador 0
+C 0x404A 0xFF: aun no hay ningun campo en la VRAM
+C 0x404D ni bateador
+L 0x4050 a_empezar  Vuelve al titulo
+C 0x405E ni lanzador
+C 0x4061 titulo y menus
+C 0x4067 bit 7: se ha elegido con STOP pulsada
+C 0x406B 3: demostracion
+C 0x406F 1: se lanza, y el que batea es el primero de la lista
+C 0x407B modo 0: se batea, y lanza el primero
+L 0x407E empieza_lanzando  Prepara al lanzador elegido
+L 0x4086 empieza_demo  Bateador, lanzador y estadio al azar
+C 0x408B hasta que salga uno de los 30
+L 0x4098 empieza_demo2  El lanzador, solo entre los 16 primeros
+C 0x409D siempre vale: ya viene entre 0 y 15
+C 0x40AF un estadio de los dos
+L 0x40B2 empieza_campo  Sube las casillas del estadio y los rotulos
+L 0x40BA continua  Con STOP: sigue donde se perdio, con el estadio, el bateador y el lanzador de entonces
+C 0x40BA quita el bit 7
+C 0x40DD vuelve a subir campo y rotulos
+B 0x40DF ===== UN DUELO =====
+L 0x40DF duelo  Sube a la VRAM a quien toque: en el modo 0 cambia el lanzador, en el 1 el bateador
+L 0x40F2 duelo_bateador  Otro bateador
+L 0x40F8 duelo_presenta  El campo entero con su musica, y todas las cuentas a cero
+C 0x40FC aun no suena la musica del duelo
+C 0x40FF strikes
+C 0x4102 bolas
+C 0x4105 eliminados: nadie los suma, se cuentan en CC0B
+C 0x4108 jonrones
+C 0x410B lo que se apunta el lanzador
+L 0x410E bateo  Prepara la vista de cerca: rotulos, barrera y el fondo del estadio
+C 0x4120 lo que se ve: Y = 4
+C 0x4126 X = 0
+C 0x412D el bateador, sin mover
+C 0x4130 ¿ya suena?
+C 0x4137 que no vuelva a empezar en cada lanzamiento
+C 0x413D musica 2: la del duelo
+L 0x4142 bateo_actores  Borra las 24 fichas y la cola
+C 0x4148 tres cuadros, para que el VDP acabe
+C 0x4154 24 fichas de 32 bytes
+L 0x4165 lanzamiento  Marcador, los dos nombres, y espera el lanzamiento
+C 0x416C ni golpe ni final
+C 0x416F resultado: strike, mientras no se diga otra cosa
+L 0x4172 bateo_cuadro  Un cuadro: sprites y actores
+L 0x417B bateo_vacia  Vacia la cola del VDP
+C 0x4180 STOP, o el boton si es la demostracion
+C 0x4186 bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x418A ha dado: a la vista de lejos
+C 0x418D el rotulo del resultado
+C 0x4193 3: le ha dado al bateador
+C 0x4197 1: bola
+C 0x419B strikes
+C 0x41A2 tres: eliminado
+C 0x41A5 el rotulo de los tres strikes
+C 0x41AD y uno mas para el lanzador
+L 0x41B3 bateo_bola  Cuatro bolas valen lo que un jonron
+C 0x41BD 2: base por bolas
+L 0x41C5 bateo_regala  Base por bolas o pelotazo: cuenta como un jonron
+L 0x41C9 bateo_acaba  ¿Se ha terminado el duelo? Si no, cuentas a cero y otra vez
+L 0x41D6 rotulo  Ensena el resultado 48 cuadros y lo borra
+C 0x41DE strike o bola: tambien los km/h
+C 0x41E4 4: tres strikes
+C 0x41E6 su sonido
+C 0x41EB 0x30 cuadros
+L 0x41ED rotulo_espera  Los 48 cuadros
+C 0x41F5 borra los km/h
+B 0x41F8 ===== PAUSA =====
+L 0x41F8 pausa  STOP para el juego hasta la siguiente vez que se pulse
+C 0x41FF la postura del lanzador: si ya esta lanzando, no se puede
+C 0x4207 ¿recien pulsada?
+C 0x420D el rotulo 5: pausa
+C 0x4215 calla la musica
+L 0x4218 pausa_espera  Hasta que se vuelva a pulsar
+C 0x4226 borra el rotulo
+C 0x4229 y la musica sigue
+L 0x4231 pausa_demo  En la demostracion, el boton 1 vuelve al titulo
+C 0x423A tira la vuelta
+B 0x4241 ===== LA BOLA EN EL CAMPO =====
+L 0x4241 vuelo  Cambia a la vista de lejos y sigue a la bola
+C 0x424A patrones de sprites de esta vista
+C 0x4252 camara: Y = 0x48
+C 0x425B X = 0x40
+C 0x4264 parada
+C 0x4270 sonido 0x25: el golpe
+C 0x4292 golpe dado, jugada en marcha
+C 0x4297 de momento, eliminado
+L 0x429B vuelo_cuadro  Cuadro, camara, sprites y actores hasta que la bola se pare
+C 0x42B1 2: jonron
+C 0x42B6 1: falta
+C 0x42BA ni jonron ni falta: uno para el lanzador
+L 0x42C0 vuelo_falta  Una falta es un strike, pero no el tercero, salvo si era un toque
+C 0x42C3 en que postura solto el boton
+C 0x42C8 solo queria tocar la bola
+C 0x42CB con dos strikes no pasa nada
+L 0x42D4 vuelo_toque  Falta tocando: el tercer strike si elimina
+L 0x42DF vuelo_acaba  ¿Se ha terminado el duelo?
+L 0x42EC jonron  El letrero del jonron, hecho con sprites grandes
+C 0x4307 la camara sube hacia la grada
+C 0x4313 musica 4
+C 0x4318 192 cuadros
+L 0x431A jonron_sube  La camara sube, la grada cambia de color y el letrero la sigue
+C 0x432A el letrero, 0x12 puntos por debajo de la camara
+C 0x433A 128 cuadros mas, quieta
+L 0x433C jonron_quieto  Solo la grada
+B 0x4366 ===== ¿HA TERMINADO EL DUELO? =====
+L 0x4366 fin_duelo  Modo 0: con un jonron se pasa al lanzador siguiente y con cinco eliminados se acaba
+C 0x4376 modo 0: ¿algun jonron?
+C 0x437C el lanzador siguiente
+C 0x4380 era el ultimo, el 29: gana del todo
+L 0x438D fin_bateando  Cinco eliminados y ni un jonron
+L 0x4393 fin_guarda  Apunta estadio, bateador y lanzador para poder seguir con STOP
+C 0x43A5 perdido
+L 0x43A9 fin_lanzando  Modo 1: con tres eliminados pasa al bateador siguiente; con un jonron se acaba
+C 0x43B4 era el ultimo: gana del todo
+L 0x43BF fin_lanzando2  ¿Algun jonron?
+D 0x43DA 0x43E9 resto_fin  Codigo que nadie alcanza: otra version de lo de 43FD, con las mismas cuentas y dos `jr` de vuelta
+L 0x43E9 fin_demo  Modo 3: a los cinco jonrones o diez eliminados vuelve al titulo
+C 0x43EC cinco jonrones
+L 0x43F6 fin_demo2  Al titulo
+L 0x43FD fin_dos  Modo 2: gana quien batea con cinco jonrones, y quien lanza con diez eliminados
+C 0x4409 diez
+C 0x440C gana quien lanza
+L 0x440E fin_dos3  Al resultado
+L 0x4418 fin_sigue  0: ha ganado y viene otro
+L 0x441B fin_ya  0xFF, ha perdido; 0x1E, ha ganado a los 30
+L 0x441D fin_ensena  Tira la vuelta y ensena el resultado
+B 0x4427 ===== PRESENTACION DEL ESTADIO =====
+L 0x4427 presenta  Ensena el campo entero con la musica 1 hasta que se pulse o pasen 640 cuadros
+C 0x443F X = 0x40
+C 0x4456 640 cuadros
+L 0x4459 presenta_espera  Mira el boton
+L 0x446B presenta_fin  Calla
+B 0x446E ===== TITULO Y MENUS =====
+L 0x446E menus  Titulo, modo y a quien se lleva; deja el modo en CC01
+C 0x4471 los dibujos del titulo
+C 0x4477 el titulo entra de lado
+C 0x447A y el modo
+C 0x4484 con STOP no se elige nada mas
+C 0x4487 ni en la demostracion
+C 0x448A modo 1: solo el lanzador
+C 0x4494 modo 0: solo el bateador
+L 0x4496 menus_lanzador  Elige lanzador
+L 0x4499 menus_estadio  Y estadio
+L 0x449C titulo  Pinta el titulo en dos mitades y pone la musica 4
+C 0x44BD musica 4
+L 0x44D1 titulo_entra  Lo desplaza de un lado al otro
+C 0x44D8 ya ha llegado
+C 0x44DB un cuarto de unidad por cuadro
+C 0x44EA el boton 1 lo salta
+L 0x44F3 modo  Elige entre los tres modos; a los 768 cuadros sin tocar nada, la demostracion
+L 0x44F6 modo_espera  Cuatro direcciones y boton 1
+C 0x4506 el boton 1
+C 0x450E borra la marca: se pinta en XOR
+C 0x4512 ¿arriba?
+C 0x451B del primero al ultimo
+L 0x4520 modo_ultimo  Al 2
+L 0x4524 modo_baja  Hacia abajo
+L 0x452B modo_primero  Del ultimo al primero
+L 0x452C modo_cambia  Pinta la marca en su sitio y vuelve a contar
+L 0x4537 modo_demo  Nadie ha tocado nada: demostracion
+L 0x453E modo_elegido  Si STOP esta pulsada, el bit 7: continuar
+C 0x4541 fila 7 del teclado, bit 4: STOP
+L 0x454D modo_fin  Calla
+B 0x4550 ===== ELEGIR BATEADOR =====
+L 0x4550 elige_bateador  La lista de los 30 y el cursor
+L 0x4556 pinta_bateadores  La lista, en las paginas 2 y 3
+C 0x4581 musica 3: la de elegir
+L 0x4586 pinta_bateadores2  Su paleta y la repeticion del mando
+C 0x4595 ocho cuadros entre un paso y otro
+L 0x459E bate_mando  Sube y baja; cuanto mas se mantiene, mas rapido
+C 0x45A5 recien pulsado: a la velocidad del principio
+C 0x45BE cada vez un cuadro menos
+C 0x45BA hasta tres
+L 0x45BF bate_mueve  Boton 1, elegido
+C 0x45C6 el boton 1
+C 0x45CE ¿arriba?
+C 0x45D5 ya esta en el primero
+C 0x45DA Y del nombre, a dos unidades por linea
+C 0x45E5 fuera de lo que se ve: mueve la pantalla
+L 0x45EC bate_baja  Hacia abajo
+C 0x45EC el ultimo es el 29
+C 0x45F9 lo que cabe en la pantalla
+L 0x4606 bate_pon  Borra la marca, cambia y la vuelve a pintar
+L 0x4613 bate_fin  Elegido
+B 0x4614 ===== ELEGIR LANZADOR =====
+L 0x4614 elige_lanzador  Lo mismo con los 30 lanzadores
+L 0x461A pinta_lanzadores  La lista, en las paginas 2 y 3
+C 0x4645 musica 3
+L 0x464A pinta_lanzadores2  Su paleta y la repeticion del mando
+L 0x4662 lanza_mando  Con el mando de quien lanza
+L 0x4683 lanza_mueve  Boton 1, elegido
+L 0x46B0 lanza_baja  Hacia abajo
+C 0x46B0 el ultimo es el 29
+L 0x46CA lanza_pon  Borra la marca, cambia y la vuelve a pintar
+L 0x46D7 lanza_fin  Elegido
+B 0x46D8 ===== ELEGIR ESTADIO =====
+L 0x46D8 elige_estadio  Dome o Aozora
+L 0x4705 estadio_paleta  Su paleta
+L 0x4714 estadio_mando  Izquierda o derecha cambian de uno a otro
+C 0x4721 izquierda o derecha
+C 0x472B el otro
+L 0x4735 estadio_fin  Calla
+B 0x4738 ===== RESULTADO =====
+L 0x4738 resultado  Quien ha ganado, con la musica 5
+C 0x4762 musica 5
+C 0x4776 512 cuadros
+L 0x4779 resultado_espera  O hasta que se pulse
+L 0x478B resultado_fin  Con victoria, el duelo siguiente; si no, al titulo
+C 0x4791 0: viene otro rival
+B 0x4798 ===== PANTALLAS =====
+L 0x4798 fondo_bateo  El fondo de la vista de cerca: 27 filas de casillas, los rotulos y el marcador
+C 0x479B el mapa esta en el banco del estadio
+C 0x47A5 9B00: el mapa de esta vista
+D 0x47B9 0x47C8 vdp_rotulos  Orden del VDP: el hueco del marcador
+F 0x47B9 15
+D 0x47C8 0x47D7 vdp_rotulos2  Y el de los km/h
+F 0x47C8 15
+L 0x47D7 fondo_titulo  Las dos mitades del titulo, y guarda el fondo de las listas en 7D00
+C 0x47DC 8900: el fondo de elegir
+C 0x47F4 a la pagina 3
+L 0x47FC fondo_resultado  El del resultado
+L 0x480E fondo_elegir  El de elegir, que se quedo en 7D00
+L 0x481B pinta_pagina2  C filas de 32 casillas desde HL, a la pagina 2
+L 0x4821 pinta_pagina3  Y a la 3
+L 0x4827 pinta_filas  Con la orden de HL'
+L 0x4831 pinta_fila  32 casillas
+L 0x4833 pinta_fila1  Una
+D 0x4848 0x4857 vdp_pagina2  Orden del VDP: 8x8 de la pagina 1 a la 2
+F 0x4848 15
+D 0x4857 0x4866 vdp_pagina3  De la 1 a la 3
+F 0x4857 15
+B 0x4866 ===== TEXTOS Y CIFRAS =====
+L 0x4866 texto  DE = texto hasta un cero, H = X, L = Y
+L 0x486C texto_letra  Una letra
+L 0x4875 texto_n  Igual, pero B letras
+L 0x487B texto_letras  B letras seguidas
+L 0x4885 numero2  A en dos cifras; las decenas a cero no se pintan
+L 0x4887 numero2_dec  Cuantas decenas
+L 0x489A numero2_hueco  Deja el hueco
+L 0x48A2 numero2_uni  Las unidades
+L 0x48A8 numero3  A en tres cifras, sin ceros delante
+L 0x48AC numero3_cen  Cuantas centenas
+C 0x48B8 ya ha salido una cifra
+L 0x48C1 numero3_hueco  Sin centenas
+L 0x48C9 numero3_dec  Las decenas
+L 0x48CC numero3_dec1  Cuantas
+L 0x48E0 numero3_hueco2  Tampoco decenas
+L 0x48E8 numero3_uni  Las unidades
+L 0x48EE media  HL como media de bateo: un punto y tres cifras
+C 0x48EE el punto
+L 0x48FB media_cen  Cuantas centenas
+L 0x490C media_dec  Cuantas decenas
+L 0x4920 efectividad  HL como carreras limpias: una cifra, punto y dos cifras
+L 0x4926 efectividad_cen  Las unidades de verdad
+C 0x4933 el punto
+L 0x493C efectividad_dec  La primera decimal
+L 0x4950 letra  La letra A; de 0x20 a 0x5F y de 0xA0 en adelante, seguidas en la hoja
+L 0x4958 letra_kana  Los katakana
+L 0x495C casilla  La casilla A de la hoja, y avanza 8 puntos
+C 0x495D la fila, en ocho puntos
+C 0x496A su columna, por ocho
+L 0x497C letras_menu  Letras copiadas tal cual
+L 0x4982 letras_marcador  Letras sin su fondo
+L 0x4986 letras_pon  La orden de HL' y la hoja 0xD0
+D 0x4995 0x49A4 vdp_letra  Orden del VDP: 8x8, copia rapida (HMMM)
+F 0x4995 15
+D 0x49A4 0x49B3 vdp_letra2  Igual, saltando el color 0 (LMMM con TIMP)
+F 0x49A4 15
+L 0x49B3 sitio  H = X, L = Y, siempre en la pagina 2
+B 0x49C0 ===== ROTULOS DE LA VISTA DE CERCA =====
+L 0x49C0 pinta_rotulo  El de CC04
+C 0x49C4 x15: el tamano de una orden
+D 0x49D3 0x4A2D vdp_rotulo  Seis ordenes del VDP: strike, bola, base por bolas, pelotazo, eliminado y pausa
+F 0x49D3 15
+L 0x4A2D borra_rotulo  Repone el fondo que habia debajo
+D 0x4A33 0x4A42 vdp_borra_rotulo  Orden del VDP
+F 0x4A33 15
+L 0x4A42 letrero_jonron  Sprites al doble de tamano y el letrero en la ficha 0
+C 0x4A4B R#1, bit 0: sprites ampliados
+C 0x4A5B se ve
+C 0x4A6B Y: 0x12 por debajo de la camara
+C 0x4A78 X: 0x20 a la derecha
+D 0x4A83 0x4AC4 fig_jonron  Dieciseis sprites en dos filas: Y, X, patron y color
+L 0x4AC4 sprites_normales  Quita la ampliacion
+L 0x4ADA pinta_kmh  Los km/h del lanzamiento
+C 0x4AE3 la fuerza de la bola
+D 0x4AEF 0x4AF4 t_kmh  "KM/H"
+L 0x4AF4 borra_kmh  Repone el fondo
+D 0x4AFA 0x4B09 vdp_borra_kmh  Orden del VDP
+F 0x4AFA 15
+L 0x4B09 marcador  B, jonrones por dos; P, eliminados; y los puntos de S, B y O
+C 0x4B12 B
+C 0x4B1A cada jonron vale dos
+C 0x4B24 P
+C 0x4B35 S: strikes
+C 0x4B46 B: bolas
+C 0x4B57 O: eliminados, siempre a cero
+L 0x4B61 marcador_puntos  A puntos seguidos
+L 0x4B64 marcador_punto  Uno
+C 0x4B65 el circulo
+L 0x4B6E fichas  Los datos de los dos a cada lado
+L 0x4B77 ficha_bateador  Equipo, nombre, media y jonrones
+C 0x4BA3 H y R: jonrones
+L 0x4BB3 ficha_lanzador  Equipo, nombre y carreras limpias
+C 0x4BD3 E
+L 0x4BDE equipo  Las dos letras del equipo A, entre guiones
+C 0x4BE5 x2: dos letras por equipo
+C 0x4BF4 los de una sola letra no llevan segunda
+B 0x4BFF ===== LAS LISTAS =====
+L 0x4BFF lista_bateadores  La cabecera y las 30 lineas
+L 0x4C12 lista_bateador  Una linea
+D 0x4C1A 0x4C2F t_bateador  "BATTER ｦ ｴﾗﾝﾃﾞｸﾀﾞｻｲ｡": elige bateador
+L 0x4C2F linea_bateador  Nombre, equipo, lado, jonrones y media; y baja ocho puntos
+L 0x4C4A lb_nombre  Cinco letras
+L 0x4C57 lb_equipo  Sus dos letras
+L 0x4C6F lb_lado  Derecho, zurdo o los dos
+L 0x4C80 lb_ambos  S: batea por los dos lados
+L 0x4C82 lb_pinta  La letra
+L 0x4C88 lb_jonrones  Los jonrones
+L 0x4C95 lb_salta  Dos bytes que no se ensenan
+L 0x4C98 lb_media  La media
+L 0x4CAD lista_lanzadores  Igual para los lanzadores
+L 0x4CC0 lista_lanzador  Una linea
+D 0x4CC8 0x4CDE t_lanzador  "PITCHER ｦ ｴﾗﾝﾃﾞｸﾀﾞｻｲ｡": elige lanzador
+L 0x4CDE linea_lanzador  Nombre, equipo, brazo, km/h, sus curvas, la caida y la efectividad
+L 0x4D02 ll_nombre  Cinco letras
+L 0x4D0F ll_equipo  Sus dos letras
+L 0x4D27 ll_brazo  Diestro o zurdo, y si lanza de lado
+C 0x4D3B de lado
+L 0x4D40 ll_brazo2  Por arriba
+L 0x4D43 ll_kmh  La velocidad
+L 0x4D50 ll_salta  Un byte que no se ensena
+L 0x4D52 ll_curva1  La curva hacia la derecha
+L 0x4D5F ll_curva2  Y hacia la izquierda
+L 0x4D6C ll_caida  La que cae
+L 0x4D79 ll_efectividad  Las carreras limpias
+B 0x4D8C ===== MARCAS =====
+L 0x4D8C marca_modo  Invierte los colores del modo elegido: otra vez y se quita
+C 0x4D9A 16 puntos por linea
+D 0x4DA6 0x4DB5 vdp_modo  Orden del VDP: un rectangulo en XOR (LMMV)
+F 0x4DA6 15
+L 0x4DB5 marca_estadio  La del estadio
+C 0x4DC7 el segundo, 0xA0 puntos a la derecha
+D 0x4DCF 0x4DDE vdp_estadio  Orden del VDP
+F 0x4DCF 15
+L 0x4DDE marca_bateador  La linea del bateador elegido
+D 0x4DF7 0x4E06 vdp_marca1  Orden del VDP
+F 0x4DF7 15
+L 0x4E06 marca_lanzador  La del lanzador
+D 0x4E1F 0x4E2E vdp_marca2  Orden del VDP
+F 0x4E1F 15
+L 0x4E2E textos_resultado  El nombre de quien juega y si gana, y lo que viene
+C 0x4E34 modos 0 y 2, quien batea; 1 y 3, quien lanza
+L 0x4E3B textos_nombre  Su nombre
+C 0x4E4C 0: gana
+L 0x4E55 textos_gana  Con dos jugadores no viene nadie mas
+L 0x4E64 textos_sigue  Continua o se acaba; y si se ha ganado a los 30, un mensaje
+C 0x4E86 0x1E: ha ganado a todos
+L 0x4E9F textos_fin  La ultima linea
+D 0x4EA2 0x4EA7 t_gana  "ﾉ ｶﾁ": gana
+D 0x4EA7 0x4EAC t_pierde  "ﾉ ﾏｹ": pierde
+D 0x4EAC 0x4EB4 t_sigue  "ﾂﾂﾞｷﾏｽ｡": continua
+D 0x4EB4 0x4EBB t_acaba  "ｵﾜﾘﾏｽ｡": se acabo
+D 0x4EBB 0x4EC6 t_pennant  "'ﾍﾟﾅﾝﾄﾚ-ｽ'": el campeonato, en el cartucho Family Stadium
+D 0x4EC6 0x4ECE t_pennant2  "ﾓ ｶｯﾃﾈ｡": ganalo tambien
+D 0x4ECE 0x4EDD vdp_texto  Orden del VDP: letras, saltando el color 0
+F 0x4ECE 15
+B 0x4EDD ===== EL CAMPO =====
+L 0x4EDD campo_cerca  La parte del campo desde la que empieza la vista de lejos
+C 0x4EE5 fila 0x22, columna 0x20
+L 0x4EF3 campo_lejos  Tres columnas mas a cada lado
+L 0x4F0F campo_entero  La primera pantalla de la columna del centro
+L 0x4F1D pinta_mapa  Casillas del campo desde la fila CD30 y la columna CD31, CD1E columnas
+C 0x4F3E 32 filas
+L 0x4F40 pinta_mapa_fila  Una fila
+L 0x4F50 pinta_mapa_casilla  Una casilla
+D 0x4F73 0x4F82 vdp_casilla  Orden del VDP: 8x8
+F 0x4F73 15
+L 0x4F82 pinta_casilla  Copia la casilla que dice el mapa
+L 0x4F97 pinta_casilla2  Su sitio en la hoja
+C 0x4F95 en las 48 filas de abajo, la otra mitad de la hoja
+L 0x4FAB pinta_casilla3  La pagina
+L 0x4FB1 casilla_mapa  A = casilla del campo en la fila CD2E y la columna CD2F
+L 0x4FB8 casilla_mapa1  El campo son nueve pantallas de 32 por 24
+C 0x4FBD la fila dentro de la pantalla, por 32
+C 0x4FC6 nueve paginas de 256 bytes por cada tres pantallas
+C 0x4FD4 la pantalla: tres paginas por columna
+C 0x4FDF la columna dentro de ella
+C 0x4FE3 el mapa, en el banco del estadio
+B 0x4FE9 ===== CAMARA =====
+L 0x4FE9 camara  Mueve la camara y pinta la fila y la columna que asoman
+C 0x4FF3 tope de abajo
+C 0x4FFB ¿ha pasado de casilla?
+L 0x5005 camara_quieta  Si cambia de sentido, tambien pinta
+L 0x5013 camara_sentido  El sentido de ahora
+L 0x5019 camara_x  Con V9958, tambien de lado
+C 0x501D sin V9958 no hay desplazamiento horizontal
+C 0x5029 tope de la derecha
+L 0x5038 camara_quieta_x  Si cambia de sentido, tambien pinta
+L 0x5045 camara_sentido_x  El sentido de ahora
+L 0x504C camara_msx2  Sin V9958 cambia de pantalla de golpe, y la pinta entera
+C 0x5053 la que se esta viendo
+C 0x5069 pinta el campo desde ahi
+L 0x506C fila_nueva  Pone en la cola las 38 casillas de la fila que asoma
+L 0x507A fila_nueva1  Por arriba o por abajo
+C 0x508B 38 casillas
+L 0x508D fila_nueva2  Una orden de la cola
+L 0x50AE fila_nueva3  Origen, destino y tamano
+C 0x50DE una orden mas
+L 0x50E6 columna_nueva  Pone en la cola las 32 casillas de la columna que asoma
+L 0x50F9 columna_nueva1  Por la izquierda o por la derecha
+C 0x510A 32 casillas
+L 0x510C columna_nueva2  Una orden de la cola
+L 0x512D columna_nueva3  Origen, destino y tamano
+C 0x515F una orden mas
+B 0x5167 ===== INTERRUPCION =====
+L 0x5167 interrupcion  H.KEYI: desplazamiento y tablas de sprites si hay cuadro nuevo; siempre, el sonido
+C 0x516D S#0: apaga la peticion
+C 0x5174 el programa aun no ha acabado con el cuadro anterior
+C 0x517A la camara en Y, cuatro puntos por unidad
+C 0x517C los 16 puntos que sobran arriba
+C 0x518A sin V9958 solo se elige la pagina
+L 0x519A int_v9958  R#26 y R#27: desplazamiento horizontal
+C 0x519E siete puntos y medio de mas
+L 0x51A4 int_v9958_2  Los puntos sueltos, al reves
+L 0x51BC int_sprites  La tabla de sprites que no se esta escribiendo, y sus patrones
+C 0x51CF R#6: los patrones de esta postura
+C 0x51D6 y los mandos
+L 0x51D9 int_sonido  Solo si esta puesto un banco con motor de sonido
+C 0x51DE bancos 2 y 3
+C 0x51E5 0xC3: ahi hay un `jp`, el banco ya esta leido
+L 0x51EA int_vuelve  Un cuadro mas; devuelve los registros que habia guardado la BIOS
+B 0x51FD ===== CUADROS =====
+L 0x51FD espera_cuadro  Espera la interrupcion siguiente
+L 0x5202 espera_cuadro1  Hasta que cambie
+L 0x5209 espera_vaciando  Lo mismo, y mientras vacia la cola del VDP
+L 0x520D espera_vaciando1  Una orden cada vez
+B 0x521C ===== SPRITES DE LA VISTA DE CERCA =====
+L 0x521C sprites_cerca  Escribe la tabla de sprites de las ocho fichas
+C 0x521C sin interrupciones de cuadro
+C 0x521F FA00: la primera tabla
+C 0x522D y FE00, la segunda
+L 0x5234 sprites_cerca1  Prepara la VRAM
+C 0x523B ocho fichas
+L 0x523F sprites_cerca2  Una ficha; si no se ve, la siguiente
+L 0x524E sprites_cerca3  Un sprite: Y es la suya menos su altura, mas la del trozo
+C 0x5257 0xD8 cortaria la lista
+L 0x525C sprites_cerca4  X; si se sale por un lado, no se pone
+L 0x526F sprites_cerca5  Y al chip
+L 0x527B sprites_cerca6  Patron y color; solo reescribe los colores que cambian
+C 0x528C el mismo color de antes: se salta
+L 0x528E sprites_cerca7  El siguiente
+L 0x529A sprites_cerca8  La ficha siguiente
+C 0x52A6 0xD8: aqui se acaba la lista
+C 0x52AF F800 y FC00: las tablas de colores
+L 0x52C4 colores_cerca  16 bytes de color por sprite
+L 0x52C9 colores_cerca1  El siguiente
+L 0x52D0 colores_cerca2  ¿Ha cambiado?
+L 0x52D9 colores_cerca3  Las 16 lineas, del mismo color
+L 0x52E0 colores_cerca4  Salta a los siguientes 16
+L 0x52E5 colores_cerca5  Otro sprite
+L 0x52E9 colores_cerca6  Cambia de tabla
+B 0x52F5 ===== SPRITES DE LA VISTA DE LEJOS =====
+L 0x52F5 sprites_lejos  Las 21 fichas, a cuatro puntos por unidad y descontando la camara
+L 0x530A sprites_lejos1  Prepara la VRAM
+C 0x5311 21 fichas
+L 0x5315 sprites_lejos2  Una ficha
+L 0x5325 sprites_lejos3  Un sprite: la altura lo sube
+C 0x5333 la altura, entre cuatro
+C 0x5342 y lo que quede por debajo del borde de la camara
+L 0x534B sprites_lejos4  Fuera de la pantalla
+L 0x5355 sprites_lejos5  ¿Y por el otro lado?
+L 0x5372 sprites_lejos6  Ahora la X
+L 0x5384 sprites_lejos7  Fuera por un lado
+L 0x5388 sprites_lejos8  Cuatro puntos por unidad
+L 0x5399 sprites_lejos9  Este no se pone
+L 0x53A2 sprites_lejos10  Y al chip
+C 0x53AC con V9958, cuatro puntos mas a la derecha
+L 0x53AE sprites_lejos11  Patron y color
+L 0x53C1 sprites_lejos12  El siguiente
+L 0x53CF sprites_lejos13  La ficha siguiente
+C 0x53DD 0xD8: aqui se acaba la lista
+L 0x53FB colores_lejos  16 bytes de color por sprite
+L 0x5400 colores_lejos1  El siguiente
+L 0x5407 colores_lejos2  ¿Ha cambiado?
+L 0x5410 colores_lejos3  Las 16 lineas
+L 0x5417 colores_lejos4  Salta a los siguientes 16
+L 0x541C colores_lejos5  Otro sprite
+L 0x5420 colores_lejos6  La camara de ahora es la que se ve, y cambia de tabla
+B 0x5435 ===== EL VDP =====
+L 0x5435 modo_pantalla  SCREEN 5 de 212 lineas; mira si hay V9958
+C 0x543B S#1
+C 0x544F bits 1 a 5: que chip es
+C 0x5451 2: V9958
+L 0x5458 modo_pantalla1  Con su lista de registros
+L 0x5464 modo_registros  Valor y registro, hasta 0xFF
+L 0x546E modo_pantalla2  Las copias de la BIOS, los colores a cero y las tablas de sprites vacias
+C 0x5473 pantalla apagada
+C 0x5488 sin entrelazado, 192 lineas y el refresco que tenga la maquina
+C 0x5498 la paleta desde el color 7
+C 0x54A2 negro
+D 0x54AC 0x54BF registros_v9938  Registros para el MSX2: valor y 0x80 mas el numero
+D 0x54BF 0x54D8 registros_v9958  Los mismos y, ademas, R#25, R#26 y R#27
+L 0x54D8 quita_cuadro  R#1: sin interrupcion de cuadro
+L 0x54EE pon_cuadro  Y con ella
+L 0x5504 apaga  Pantalla apagada y el color 7 en negro
+L 0x5528 enciende  Pantalla encendida
+L 0x553E lineas192  R#9: 192 lineas
+L 0x5554 lineas212  R#9: 212 lineas
+L 0x556A vram_escribe  Prepara la VRAM para escribir en HL
+C 0x5572 R#14: los dos bits altos
+C 0x557C los catorce bajos
+C 0x557F bit 6: escribir
+L 0x5589 colores_partido  La paleta del partido, con los colores de los dos equipos
+C 0x5595 desde el color 11
+C 0x559E cuatro bytes por equipo: dos colores
+C 0x55A6 los del bateador, 11 y 12
+C 0x55BD los del lanzador, 13 y 14
+L 0x55C8 colores_grada  El color 9, al azar: la grada que celebra
+L 0x55E7 pon_paleta  Los 16 colores de HL
+D 0x55FB 0x560E resto_color  Codigo que nadie alcanza: pone el color E con HL
+L 0x560E borra_todo  Los 128 KB de la VRAM a cero
+D 0x5614 0x5623 vdp_borra_todo  Orden del VDP: rellena 256 por 1024 puntos (HMMV)
+F 0x5614 15
+L 0x5623 borra_pagina2  Borra las paginas 2 y 3
+D 0x5629 0x5638 vdp_borra_pagina2  Orden del VDP: 256 por 512
+F 0x5629 15
+L 0x5638 borra_sprites  Vacia las dos tablas de sprites
+C 0x5647 colores de sprites, por escribir
+D 0x5653 0x5662 vdp_borra_sprites  Orden del VDP: 16 lineas de la pagina 1 desde la 240, con 0xD8
+F 0x5653 15
+B 0x5662 ===== ORDENES DEL VDP =====
+L 0x5662 vdp_orden  La de CD00
+L 0x5665 vdp_orden_hl  La de HL: 15 bytes, de R#32 a R#46
+L 0x567B vdp_libre  Espera a que acabe la anterior
+L 0x5680 vdp_libre1  S#2, bit 0
+L 0x5698 cola  Si el VDP esta libre, manda la primera orden de la cola; con acarreo, quedan mas
+C 0x56A5 la primera
+C 0x56C3 aun esta ocupado
+C 0x56D0 X de origen
+C 0x56D5 Y de origen
+C 0x56D7 el byte 2: los bits 0 y 1, pagina de origen; los 2 y 3, la de destino
+C 0x56DE X de destino
+C 0x56E3 Y de destino
+C 0x56EC ancho
+C 0x56F1 alto
+C 0x56F9 la orden
+C 0x56FF una menos
+L 0x5707 hueco_cola  HL = hueco para una orden; si esta llena, la vacia
+L 0x5713 hueco_cola1  El siguiente al ultimo
+B 0x5723 ===== MANDOS =====
+L 0x5723 mandos  L = lo que pulsa cualquiera de los dos; H = lo del cuadro anterior
+L 0x5731 mando1  El del primero
+L 0x5736 mando_lanza  El de quien lanza: el 1 si solo se lanza, el 2 en lo demas
+L 0x5742 mando_lanza2  El 2
+L 0x5747 lee_mandos  Guarda lo de antes y vuelve a leer
+L 0x575F lee_joysticks  Los dos puertos, con el PSG
+C 0x5777 el puerto 1
+C 0x5789 el puerto 2
+L 0x5798 lee_teclas  Suma el teclado: cursores y espacio al primero; A, S, W, Z, SHIFT y CTRL al segundo
+C 0x5798 fila 8: cursores y espacio
+L 0x57B0 lee_teclas1  El espacio, el boton 1
+C 0x57B4 fila 2: la barra y el guion bajo, los dos botones
+C 0x57C5 y la A, a la izquierda, al mando 2
+L 0x57D3 lee_teclas2  Fila 5: S, a la derecha
+L 0x57DF lee_teclas3  W, arriba
+L 0x57E5 lee_teclas4  Z, abajo
+C 0x57EB fila 6: SHIFT y CTRL, los botones
+C 0x5802 fila 7: STOP
+B 0x580A ===== DEL DISCO A LA RAM =====
+L 0x580A lee_banco  Deja en 0x8000 los 32 sectores del banco A
+C 0x580D ya esta
+C 0x5815 32 sectores por banco
+C 0x581A desde el sector 256
+C 0x581E 16 KB
+L 0x5821 lee_banco1  Si falla, lo intenta otra vez, sin fin
+L 0x582B azar  Numero al azar: x5 + 1
+B 0x5837 ===== SONIDO =====
+L 0x5837 prepara_sonido  El motor busca los chips
+L 0x583F suena  A = sonido
+L 0x5847 calla  Para todo
+L 0x584D para_sonido  Pausa
+L 0x5853 sigue_sonido  Sigue
+L 0x5859 banco_sonido  Los bancos 2 y 3 llevan el motor: si no esta ninguno, lee el del estadio
+B 0x5869 ===== SUBIR DIBUJOS A LA VRAM =====
+L 0x5869 sube_letras  Las letras y los rotulos, que se quedan
+L 0x5876 sube_campo  Las casillas del estadio, si no son las que hay
+C 0x5882 bancos 6 y 7
+C 0x588A 16 KB
+L 0x588F sube_titulo1  Los dibujos del titulo y los menus
+L 0x589C sube_titulo2  Y otros 8 KB
+L 0x58A9 sube_resultado  Los del resultado
+L 0x58B6 sube_rotulos  Los rotulos de la jugada
+L 0x58C3 sube_bateador  Las siete posturas del bateador, por su uniforme y su lado
+C 0x58CA los bits que cambian el dibujo
+C 0x58D5 uniforme: banco 0x0C o 0x0D
+C 0x58DD lado: 8000 o A000
+L 0x58E7 sube_bateador1  Siete juegos de patrones, cada 0x800
+L 0x58EE sube_bateador2  1 KB cada uno
+L 0x5909 sube_lanzador  Las posturas del lanzador, diestro o zurdo
+L 0x592A sube_cerca  Receptor y bola, repetidos en los ocho juegos de patrones
+L 0x5934 sube_cerca1  Uno
+L 0x594E sube_lejos  Figuras de la vista de lejos y, del banco 0x0F, el letrero del jonron
+L 0x5968 sube_8000  A x 256 bytes desde 8000 a la VRAM HL
+L 0x5970 sube_a000  Y desde A000
+L 0x5978 sube_paginas  Paginas de 256
+L 0x597A sube_pagina  Una
+L 0x5980 guarda_fondo  Copia un trozo de la pantalla para el resultado
+D 0x5986 0x5995 vdp_guarda_fondo  Orden del VDP
+F 0x5986 15
+L 0x5995 repone_fondo  Y lo devuelve
+D 0x599B 0x59AA vdp_repone_fondo  Orden del VDP
+F 0x599B 15
+L 0x59AA figura  Pide el dibujo de un defensor, si ha cambiado
+C 0x59AD el que tiene
+C 0x59C3 columna: par o impar
+C 0x59CC fila: dos por linea
+C 0x59D5 donde va
+D 0x59EE 0x59FD vdp_figura  Orden del VDP: 128 por 1 puntos, 64 bytes de patrones de sprite
+F 0x59EE 15
+B 0x59FD ===== LOS ACTORES =====
+L 0x59FD actores_cerca  Llama a la rutina de cada una de las ocho fichas de 7D00
+L 0x5A03 actor_cerca  Una
+C 0x5A0E a donde vuelve
+L 0x5A13 actor_cerca2  La siguiente
+D 0x5A24 0x5A34 t_actores_cerca  Bateador, tres huecos, lanzador, receptor, bola y sombra
+F 0x5A24 w1
+L 0x5A34 actores_lejos  Lo mismo con las 21 de la vista de lejos
+L 0x5A3A actor_lejos  Una
+L 0x5A4A actor_lejos2  La siguiente
+D 0x5A5B 0x5A85 t_actores_lejos  Bola, sombra, cuatro huecos, los nueve defensores y seis huecos
+F 0x5A5B w1
+L 0x5A85 mueve  Suma a Y, X y altura sus velocidades
+L 0x5ABC carga_bateador  Los 16 bytes del bateador CC0C
+L 0x5AD2 carga_lanzador  Los del lanzador CC0D
+B 0x5AE8 ===== CHOQUES =====
+L 0x5AE8 pelotazo  Con acarreo, la bola le ha dado al bateador
+C 0x5AED si ya mueve el bate, no
+C 0x5AF7 por debajo de 0x10 de altura ya no
+C 0x5AFE 0x20 puntos por encima de los pies
+C 0x5B04 12 de alto
+C 0x5B14 12 de ancho
+L 0x5B1B da_a_la_bola  Con acarreo, el bate le ha dado: CC20 es lo pronto que ha sido y CC21 en que parte
+C 0x5B1C solo una vez por golpe
+C 0x5B36 posturas 2, 3 y 4
+C 0x5B3F x3: tres momentos por postura
+C 0x5B50 la altura del bate en cada momento
+C 0x5B58 16 puntos de alto
+C 0x5B62 el lado del bate
+L 0x5B6C da_a_la_bola2  Zurdo
+L 0x5B6E da_a_la_bola3  31 puntos de largo
+C 0x5B88 el zurdo, al reves
+L 0x5B8B da_a_la_bola4  Le ha dado
+D 0x5B90 0x5B99 bate_y  Donde esta el bate en cada momento del golpe
+L 0x5B99 buena_o_falta  Marca la bola de buena (bit 6) o de falta (bit 4)
+C 0x5B9C antes de las bases solo cuenta si ya ha botado
+L 0x5BA6 buena_o_falta2  Donde ha botado
+L 0x5BB0 buena_o_falta3  Entre las dos lineas
+L 0x5BC3 buena_o_falta4  Lejos del centro
+L 0x5BCD es_falta  Falta
+C 0x5BD6 sonido 0x31, si ya habia botado
+L 0x5BDB valla  A = altura de lo que hay bajo el actor IX: 0 campo, 8 o 0x1C, valla o grada
+C 0x5BEB la casilla del campo
+C 0x5BF8 un mapa de bits por estadio
+L 0x5C0D valla_bit  El bit de esa casilla
+C 0x5C11 a cero, campo
+C 0x5C1A la valla del primero, mas alta por arriba
+L 0x5C21 valla_baja  8
+L 0x5C24 valla_otro  La del segundo
+L 0x5C29 valla_baja2  8
+D 0x5C2C 0x5CAC vallas  Un bit por casilla: las que son valla o grada; 64 bytes por estadio
+F 0x5C2C 8
+L 0x5CAC zona_strike  Marca la bola (bit 5) si pasa por encima de la base
+C 0x5CB4 de A6 a BB
+L 0x5CB7 zona_strike2  Y con X de 74 a 8B
+L 0x5CC0 zona_strike3  Es strike
+B 0x5CC8 ===== CUANDO JUEGA EL ORDENADOR =====
+L 0x5CC8 mando_batea  L = lo que hace quien batea: el mando, o el ordenador en los modos 1 y 3
+C 0x5CDB mantiene lo que hacia
+C 0x5CDE ¿ya vuela la bola?
+C 0x5CE7 batea cuando la bola llega a 5C
+C 0x5CF2 y si va hacia la base
+C 0x5CFD una de cada ocho veces, no
+C 0x5D01 aprieta el boton
+L 0x5D05 ordenador_batea  Se coloca siguiendo la bola
+L 0x5D15 ordenador_batea2  Con el boton
+L 0x5D1D ordenador_suelta  Fuera: termina el golpe si ya lo habia empezado
+L 0x5D2A mando_lanzador  L = lo que hace quien lanza: el mando, o el ordenador en los modos 0 y 3
+C 0x5D37 ya ha lanzado
+C 0x5D43 aun espera
+L 0x5D4D ordenador_coloca  Se mueve a un lado un rato, al azar
+L 0x5D5B ordenador_coloca2  El lado
+C 0x5D5F cuanto
+L 0x5D67 ordenador_anda  Cuando acaba, lanza
+L 0x5D73 ordenador_lanza  Elige bola: arriba, abajo o nada
+C 0x5D81 las dos a la vez, no
+L 0x5D86 ordenador_lanza2  Y hacia que lado
+L 0x5D8E ordenador_lanza3  Con el boton
+L 0x5D95 ordenador_hecho  Repite lo que eligio
+L 0x5D9F mando_bola  Hacia donde tuerce la bola en el aire
+C 0x5DB3 el ordenador tuerce hacia un lado hasta la mitad
+L 0x5DBB mando_bola2  Y luego hacia el otro
+L 0x5DC6 mando_bola3  O a ninguno
+B 0x5DC9 ===== VISTA DE CERCA: EL BATEADOR =====
+L 0x5DC9 bateador  Ficha 0
+L 0x5DCF bateador_ini  La primera vez: de que lado batea
+C 0x5DDF batea por los dos lados:
+C 0x5DE6 el contrario al brazo del lanzador
+L 0x5DE7 bateador_ini1  Derecho
+C 0x5DEB X, y entre que dos puede moverse
+L 0x5E00 bateador_ini2  Zurdo
+C 0x5E13 las posturas del zurdo estan ocho mas alla
+L 0x5E15 bateador_ini3  La postura, y preparado
+L 0x5E39 bateador_mueve  Mueve el bate y mira si da
+C 0x5E3D le ha dado la bola
+C 0x5E44 ya ha soltado o acabado
+C 0x5E58 0: ha vuelto a la primera postura
+L 0x5E6C bateador_espera  Listo para otra vez
+L 0x5E73 bateador_vuelve  Recoge el bate, postura a postura
+C 0x5E7D dos cuadros en cada una
+L 0x5E9A bateador_golpe  Mientras mantiene el boton, sigue el golpe
+C 0x5EA9 en que postura lo ha soltado: con 2 o mas es un toque
+C 0x5EAC la ultima
+L 0x5EB8 bateador_patrones  Cambia de patrones
+C 0x5ECE ya ha movido el bate: si falla, es strike
+L 0x5ED2 bateador_avanza  Tres cuadros por postura
+L 0x5F05 bateador_anda  Arriba y abajo
+L 0x5F21 bateador_anda2  Abajo
+L 0x5F3B bateador_lado  A los lados, entre sus topes
+L 0x5F58 bateador_lado2  A la derecha
+L 0x5F73 bateador_choca  ¿Le da la bola?
+C 0x5F7F la postura del pelotazo
+L 0x5F98 bateador_da  ¿Da a la bola?
+C 0x5F9F bit 7: a la vista de lejos
+C 0x5FA4 sonido 0x2E
+L 0x5FA9 bateador_dolido  Se acabo la jugada: pelotazo
+C 0x5FBB sonido 0x27
+D 0x5FC0 0x6000 posturas  Las 32 posturas del bateador: cuatro juegos de ocho
+F 0x5FC0 w8
+D 0x6000 0x6536 posturas_datos  De cada postura, cuantos sprites y Y, X, patron y color de cada uno
+L 0x6536 hueco1  Un puesto sin actor
+L 0x6537 hueco2  Otro
+L 0x6538 hueco3  Otro
+L 0x6539 hueco4  Otro
+L 0x653A hueco5  Otro
+L 0x653B hueco6  Otro
+L 0x653C hueco7  Otro
+B 0x653D ===== VISTA DE CERCA: EL LANZADOR =====
+L 0x653D lanzador  Ficha 4. No es un sprite: se copia de otra pagina
+L 0x6546 lanzador_ini  Preparado
+C 0x6563 lo que espera el ordenador
+C 0x6570 en el centro
+L 0x6579 lanzador_mueve  Se coloca y lanza con el boton
+C 0x658E apunta la bola que quiere
+C 0x6591 diez cuadros por postura
+L 0x6597 lanzador_lado  A la izquierda
+L 0x65A1 lanzador_lado1  Un punto
+L 0x65A5 lanzador_lado2  A la derecha
+L 0x65AF lanzador_lanza  Las posturas, una tras otra
+C 0x65BE en la quinta sale la bola
+L 0x65CA lanzador_postura  La postura siguiente
+C 0x65CD de lado, las ocho segundas
+L 0x65E3 lanzador_espera  Hasta que la bola llega
+L 0x65F1 lanzador_pinta  Si ha cambiado, tres ordenes para la cola: fondo, lanzador y a la pantalla
+L 0x65FF lanzador_pinta1  ¿Se ha movido?
+L 0x660D lanzador_pinta2  Nada que pintar
+C 0x6612 el fondo de donde esta
+C 0x6634 y encima, la postura
+C 0x6660 y todo junto a la pantalla
+D 0x667E 0x668E lanzador_posturas  Por arriba y de lado
+L 0x668E receptor  Ficha 5, el receptor; de paso, gasta un numero al azar
+L 0x6697 receptor_ini  Quieto detras de la base
+L 0x66B6 receptor_nada  No hace nada mas
+D 0x66B7 0x66C8 fig_receptor  Cuatro sprites
+B 0x66C8 ===== VISTA DE LEJOS: LOS DEFENSORES =====
+L 0x66C8 defensa_lanzador  El lanzador
+L 0x66D1 defensa_lanzador_ini  Su sitio
+L 0x6708 corre  Los defensores andan todos a la vez con el mando de quien lanza, y no cogen la bola
+C 0x6711 x4: dos velocidades por direccion
+C 0x672D por si no puede pasar
+C 0x674B ¿hay valla?
+L 0x6766 corre_paso  Dos figuras por direccion, y cambia cada ocho cuadros
+D 0x6783 0x67C3 rapidez  Lo que corre en Y y en X en cada una de las 16 direcciones
+F 0x6783 4
+D 0x67C3 0x67E3 pasos  Las dos figuras de cada direccion
+D 0x67E3 0x67EC fig_lanzador  Dos sprites
+L 0x67EC defensa_receptor  El receptor
+L 0x67F5 defensa_receptor_ini  Su sitio
+L 0x682C corre2  Igual que `corre`, con las figuras del receptor
+C 0x6851 por si no puede pasar
+C 0x686F ¿hay valla?
+L 0x688A corre2_paso  Sus dos figuras
+D 0x68A7 0x68C7 pasos2  Las dos figuras de cada direccion
+D 0x68C7 0x68D0 fig_receptor2  Dos sprites
+L 0x68D0 defensa_primera  Primera base
+L 0x68D9 defensa_primera_ini  Su sitio
+D 0x6910 0x6919 fig_primera  Dos sprites
+L 0x6919 defensa_segunda  Segunda base
+L 0x6922 defensa_segunda_ini  Su sitio
+D 0x6959 0x6962 fig_segunda  Dos sprites
+L 0x6962 defensa_tercera  Tercera base
+L 0x696B defensa_tercera_ini  Su sitio
+D 0x69A2 0x69AB fig_tercera  Dos sprites
+L 0x69AB defensa_corto  Entre segunda y tercera
+L 0x69B4 defensa_corto_ini  Su sitio
+D 0x69EB 0x69F4 fig_corto  Dos sprites
+L 0x69F4 defensa_izquierdo  Exterior izquierdo
+L 0x69FD defensa_izquierdo_ini  Su sitio
+D 0x6A34 0x6A3D fig_izquierdo  Dos sprites
+L 0x6A3D defensa_central  Exterior central
+L 0x6A46 defensa_central_ini  Su sitio
+D 0x6A7D 0x6A86 fig_central  Dos sprites
+L 0x6A86 defensa_derecho  Exterior derecho
+L 0x6A8F defensa_derecho_ini  Su sitio
+D 0x6AC6 0x6ACF fig_derecho  Dos sprites
+B 0x6ACF ===== VISTA DE CERCA: LA BOLA LANZADA =====
+L 0x6ACF bola  Ficha 6: sale cuando el lanzador la suelta
+L 0x6ADA bola_ini  Fuerza y direccion segun lo que se pulse y el lanzador
+C 0x6AE7 la ficha del lanzador
+C 0x6AF1 arriba, abajo, los dos o nada
+C 0x6AF9 un sonido por bola
+C 0x6B0B por arriba o de lado, diestro o zurdo
+C 0x6B18 sale del brazo
+C 0x6B22 altura 0x10
+C 0x6B26 sus km/h
+C 0x6B2B abajo: la rapida, 4 menos
+C 0x6B33 sin nada, 0x14 menos
+C 0x6B39 arriba: la lenta, 0x34 menos
+L 0x6B3B bola_ini1  Mas algo al azar
+C 0x6B43 los km/h que se ensenan
+C 0x6B48 x10: la velocidad en Y
+C 0x6B54 y hacia el centro, lo que se haya apartado
+L 0x6B5E bola_ini2  Con la direccion que se pulsa
+C 0x6B6D hacia la izquierda
+L 0x6B75 bola_ini3  Suma el desvio
+L 0x6B76 bola_ini4  Y sale su sombra
+D 0x6B85 0x6B89 bola_sonidos  El sonido de cada lanzamiento
+D 0x6B89 0x6B8D bola_sale_x  De donde sale: por arriba y de lado, diestro y zurdo
+L 0x6B8D bola_mueve  Tuerce, cae y llega
+C 0x6B94 lo que tuerce hacia cada lado
+C 0x6B9D sin pulsar arriba al lanzar, el doble
+L 0x6B9E bola_tuerce  Resta o suma
+L 0x6BB0 bola_tuerce2  Hacia la derecha
+L 0x6BB9 bola_anda  Avanza, y mira si pasa por la zona
+L 0x6BC5 bola_cae  La lenta puede caer antes de llegar
+C 0x6BD7 una sola vez
+C 0x6BE2 de 1 a 16
+C 0x6BE4 cuanto sabe hacerla caer
+C 0x6BEE a la mitad de velocidad
+L 0x6BFE bola_cae2  Baja hasta botar
+C 0x6C17 sonido 0x26: el bote
+L 0x6C1C bola_llega  Ya la tiene el receptor
+L 0x6C22 bola_cuenta  Strike o bola
+C 0x6C2B ha botado: bola
+L 0x6C2D bola_cuenta2  ¿Ha pasado por la zona?
+L 0x6C35 bola_cuenta3  Si ha movido el bate, strike siempre
+L 0x6C41 bola_cuenta4  El resultado, y se acabo la jugada
+C 0x6C51 sonido 0x24
+D 0x6C56 0x6C5B fig_bola  Un sprite
+L 0x6C5B sombra  Ficha 7: la sombra de la bola
+L 0x6C66 sombra_ini  Se ve
+L 0x6C7D sombra_mueve  Debajo de la bola
+L 0x6C8C sombra_mueve2  Si ha botado, el polvo
+L 0x6C9C sombra_mueve3  La sigue
+D 0x6CB5 0x6CBA fig_sombra  Un sprite
+D 0x6CBA 0x6CBF fig_bote  Un sprite
+B 0x6CBF ===== VISTA DE LEJOS: LA BOLA GOLPEADA =====
+L 0x6CBF pelota  Ficha 0: la bola en el campo; la camara la sigue
+L 0x6CC8 pelota_ini  Calcula la fuerza, la altura y el rumbo del golpe
+C 0x6CD9 sale de la base
+C 0x6CEA un toque: fuerza 0x30
+C 0x6CEE la parte del bate: en el centro, mas
+C 0x6CF8 la media de bateo
+L 0x6D05 pelota_fuerza  Por los jonrones que lleva
+L 0x6D10 pelota_mult  Multiplica
+L 0x6D15 pelota_mult1  El bit siguiente
+C 0x6D19 de 0xC0 a 0xFF
+L 0x6D1F pelota_altura  Cuanto sube, segun la parte del bate
+L 0x6D30 pelota_altura2  Seno y coseno de esa subida
+C 0x6D3A el seno
+L 0x6D49 pelota_mult2  Por la fuerza
+L 0x6D53 pelota_mult3  El bit siguiente
+C 0x6D58 la velocidad hacia arriba, y otra igual para los botes
+C 0x6D69 el coseno: lo que va por el suelo
+L 0x6D72 pelota_mult4  Por la fuerza
+L 0x6D77 pelota_mult5  El bit siguiente
+C 0x6D7C lo pronto que ha dado: 32 rumbos por momento
+C 0x6D86 y una pizca de azar
+C 0x6DA1 el angulo
+L 0x6DB5 pelota_mult6  Por el coseno
+L 0x6DBF pelota_mult7  El bit siguiente
+C 0x6DC4 la velocidad en Y
+C 0x6DD3 gasta un numero al azar
+L 0x6DDC pelota_mult8  Por el seno
+L 0x6DE6 pelota_mult9  El bit siguiente
+C 0x6DEB la velocidad en X
+C 0x6DF2 entre ocho: el efecto que la va torciendo
+L 0x6E0F pelota_efecto  Y en Y, siempre positivo
+L 0x6E1E pelota_vuela  Tamano segun la altura, efecto, gravedad y choques
+L 0x6E26 pelota_tamano  De 16 en 16
+L 0x6E31 pelota_tamano2  Muy alta: parpadea entre dos
+L 0x6E3C pelota_tamano3  Su sprite
+C 0x6E4C el efecto en Y
+C 0x6E67 y en X
+C 0x6E88 la gravedad
+L 0x6E92 pelota_mueve  Avanza
+C 0x6E92 por si choca
+C 0x6EB3 fuera por abajo
+C 0x6EBB o por la derecha
+C 0x6EC3 no baja de cero
+L 0x6ECF pelota_suelo  ¿Que hay debajo?
+C 0x6ED4 valla o grada
+C 0x6EE0 ha tocado el suelo
+C 0x6EE9 aun no toca frenar
+L 0x6EED pelota_bota  La mitad de alta que la vez anterior
+C 0x6F08 ya casi no bota
+C 0x6F19 sonido 0x26: el bote
+L 0x6F1E pelota_frena  Rueda y se frena en Y
+L 0x6F2F pelota_frena1  Entre 64
+L 0x6F5F pelota_frena2  Y en X
+L 0x6F70 pelota_frena3  Entre 64
+L 0x6FA0 pelota_parada  ¿Ya no se mueve?
+L 0x6FB7 pelota_valla  Ha llegado a la valla
+C 0x6FC0 mas cerca que esto es falta
+C 0x6FCF jonron
+L 0x6FD5 pelota_grada  A los lados: falta
+L 0x6FD9 pelota_dentro  Ha caido en la grada
+L 0x6FE0 pelota_silbido  La altura, para el silbido de la bola
+L 0x6FE8 pelota_silbido2  Se la pasa al motor de sonido
+L 0x6FEC pelota_choca  Por debajo del borde: rebota
+C 0x6FF6 vuelve a donde estaba
+C 0x700E y la velocidad al reves, entre ocho o dieciseis
+C 0x7097 sonido 0x2A: contra la valla
+L 0x709D pelota_acaba  Se acabo: eliminado, falta o jonron
+C 0x709D sin silbido
+C 0x70B7 la falta
+L 0x70BD pelota_jonron  Jonron
+B 0x70C7 ===== LA CAMARA SIGUE A LA BOLA =====
+L 0x70C7 sigue_bola  Deja la bola entre las lineas 0x18 y 0x25 de la vista
+L 0x70E1 sigue_bola2  Por abajo
+L 0x70ED sigue_bola3  Dentro: quieta
+L 0x70F0 sigue_bola4  Con V9958, tambien de lado
+L 0x7113 sigue_bola5  Por la derecha
+L 0x711F sigue_bola6  Dentro: quieta
+L 0x7122 sigue_bola7  La velocidad de lado
+L 0x7126 sigue_msx2  Sin V9958: una de las tres pantallas
+L 0x7135 sigue_msx22  La que toca
+D 0x7139 0x7143 fig_pelota_t  La figura de cada altura
+F 0x7139 w5
+D 0x7143 0x715C fig_pelota  Cinco tamanos, un sprite cada uno
+F 0x7143 5
+L 0x715C pelota_sombra  Ficha 1: su sombra
+L 0x7162 pelota_sombra_ini  Se ve
+L 0x7179 pelota_sombra2  Si se ve la bola
+L 0x7188 pelota_sombra3  Acaba de botar o chocar
+C 0x71A5 24 cuadros de polvo
+L 0x71AB pelota_sombra4  El polvo se acaba
+L 0x71C2 pelota_sombra5  A la altura de lo que haya debajo
+L 0x71C8 pelota_sombra6  Donde la bola
+D 0x71E1 0x71E6 fig_sombra2  Un sprite
+D 0x71E6 0x71EB fig_bote2  Un sprite
+L 0x71EB hueco8  Un puesto sin actor
+L 0x71EC hueco9  Otro
+L 0x71ED hueco10  Otro
+L 0x71EE hueco11  Otro
+L 0x71EF hueco12  Otro
+L 0x71F0 hueco13  Otro
+D 0x71F1 0x73F1 bateadores  Los 30 bateadores y dos huecos: nombre (5), equipo, lado, jonrones, 0, 0, media (2) y cuatro ceros
+F 0x71F1 16
+D 0x73F1 0x75F1 lanzadores  Los 30 lanzadores y dos huecos: nombre (5), equipo, brazo, km/h, 0, las dos curvas, la caida, efectividad (2) y dos ceros
+F 0x73F1 16
+D 0x75F1 0x7671 colores_equipos  Dos colores por equipo, para 32
+F 0x75F1 4
+D 0x7671 0x76B1 letras_equipo  Las dos letras de cada equipo
+F 0x7671 2
+D 0x76B1 0x76D1 paleta_partido  Los 16 colores del partido
+F 0x76B1 2
+D 0x76D1 0x76F1 paleta_titulo  Los del titulo y las listas
+F 0x76D1 2
+D 0x76F1 0x7711 paleta_resultado  Los del resultado
+F 0x76F1 2
+D 0x7711 0x7731 paleta_estadio  Los de elegir estadio
+F 0x7711 2
+D 0x7731 0x7751 fuerza_bate  Lo que vale cada parte del bate: mas en el centro
+D 0x7751 0x7871 rumbos  El angulo del golpe: 32 por cada uno de los nueve momentos
+F 0x7751 16
+D 0x7871 0x79F1 rumbos_seno  Velocidad en Y y en X de cada angulo: 96 de ellos
+F 0x7871 4
+D 0x79F1 0x7A71 subidas  Velocidad hacia arriba y por el suelo segun la parte del bate: 32
+F 0x79F1 4
+D 0x7A71 0x7C00 relleno  Ceros, hasta el final del sector 45
+C 0x51A4 las unidades de ocho puntos
+C 0x51AB R#26
+C 0x51B0 los tres bits de debajo
+C 0x51B3 R#27 cuenta al reves
+C 0x51B8 R#27
+C 0x5A06 su rutina
+C 0x5A11 `jp` con la vuelta en la pila: una llamada
+C 0x5A3D su rutina
+C 0x5A45 a donde vuelve
+C 0x5A48 como en 5A11
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x4007 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x4021 0xFD9A H.KEYI
+C 0x402a b01 c_prepara: Todo listo
+C 0x402d modo_pantalla: SCREEN 5 de 212 lineas
+C 0x4030 prepara_sonido: El motor busca los chips
+C 0x4033 sube_letras: Las letras y los rotulos, que se quedan
+C 0x4036 sube_rotulos: Los rotulos de la jugada
+C 0x4039 sube_cerca: Receptor y bola, repetidos en los ocho juegos de patrones
+C 0x4051 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x4054 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x4057 0xCC0C bateador: cual (0 a 29)
+C 0x405a 0xCC0D lanzador: cual (0 a 29)
+C 0x4064 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x4069 continua: Con STOP
+C 0x406d empieza_demo: Bateador, lanzador y estadio al azar
+C 0x4071 empieza_lanzando: Prepara al lanzador elegido
+C 0x4074 carga_bateador: Los 16 bytes del bateador CC0C
+C 0x4077 sube_bateador: Las siete posturas del bateador, por su uniforme y su lado
+C 0x407c empieza_campo: Sube las casillas del estadio y los rotulos
+C 0x407e carga_lanzador: Los del lanzador CC0D
+C 0x4081 sube_lanzador: Las posturas del lanzador, diestro o zurdo
+C 0x4084 empieza_campo: Sube las casillas del estadio y los rotulos
+C 0x4086 azar: Numero al azar
+C 0x408d empieza_demo: Bateador, lanzador y estadio al azar
+C 0x408f 0xCC0C bateador: cual (0 a 29)
+C 0x4092 carga_bateador: Los 16 bytes del bateador CC0C
+C 0x4095 sube_bateador: Las siete posturas del bateador, por su uniforme y su lado
+C 0x4098 azar: Numero al azar
+C 0x409f empieza_demo2: El lanzador, solo entre los 16 primeros
+C 0x40a1 0xCC0D lanzador: cual (0 a 29)
+C 0x40a4 carga_lanzador: Los del lanzador CC0D
+C 0x40a7 sube_lanzador: Las posturas del lanzador, diestro o zurdo
+C 0x40aa azar: Numero al azar
+C 0x40b2 sube_campo: Las casillas del estadio, si no son las que hay
+C 0x40b5 sube_lejos: Figuras de la vista de lejos y, del banco 0x0F, el letrero del jonron
+C 0x40b8 duelo: Sube a la VRAM a quien toque
+C 0x40bc 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x40bf 0xCC0E para continuar: estadio
+C 0x40c2 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x40c5 0xCC0F para continuar: bateador
+C 0x40c8 0xCC0C bateador: cual (0 a 29)
+C 0x40cb 0xCC10 para continuar: lanzador
+C 0x40ce 0xCC0D lanzador: cual (0 a 29)
+C 0x40d1 carga_bateador: Los 16 bytes del bateador CC0C
+C 0x40d4 sube_bateador: Las siete posturas del bateador, por su uniforme y su lado
+C 0x40d7 sube_lanzador: Las posturas del lanzador, diestro o zurdo
+C 0x40da sube_lejos: Figuras de la vista de lejos y, del banco 0x0F, el letrero del jonron
+C 0x40df 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x40e4 duelo_presenta: El campo entero con su musica, y todas las cuentas a cero
+C 0x40e8 duelo_bateador: Otro bateador
+C 0x40ea carga_lanzador: Los del lanzador CC0D
+C 0x40ed sube_lanzador: Las posturas del lanzador, diestro o zurdo
+C 0x40f0 duelo_presenta: El campo entero con su musica, y todas las cuentas a cero
+C 0x40f2 carga_bateador: Los 16 bytes del bateador CC0C
+C 0x40f5 sube_bateador: Las siete posturas del bateador, por su uniforme y su lado
+C 0x40f8 presenta: Ensena el campo entero con la musica 1 hasta que se pulse o pasen 640 
+C 0x410e espera_cuadro: Espera la interrupcion siguiente
+C 0x4111 apaga: Pantalla apagada y el color 7 en negro
+C 0x4114 lineas212: R#9
+C 0x4117 borra_sprites: Vacia las dos tablas de sprites
+C 0x411a fondo_bateo: El fondo de la vista de cerca
+C 0x411d campo_cerca: La parte del campo desde la que empieza la vista de lejos
+C 0x4123 0xCD24 lo que se ve: Y
+C 0x4129 0xCD26 lo que se ve: X
+C 0x4134 bateo_actores: Borra las 24 fichas y la cola
+C 0x413a calla: Para todo
+C 0x413f suena: A = sonido
+C 0x4142 espera_cuadro: Espera la interrupcion siguiente
+C 0x4145 espera_cuadro: Espera la interrupcion siguiente
+C 0x414b colores_partido: La paleta del partido, con los colores de los dos equipos
+C 0x414e enciende: Pantalla encendida
+C 0x4151 0x7D00 bateador o bola golpeada: marcas
+C 0x415f 0xCD1C la primera orden de la cola
+C 0x4162 0xCD1D ordenes del VDP en cola
+C 0x4165 marcador: B, jonrones por dos
+C 0x4168 fichas: Los datos de los dos a cada lado
+C 0x4172 espera_cuadro: Espera la interrupcion siguiente
+C 0x4175 sprites_cerca: Escribe la tabla de sprites de las ocho fichas
+C 0x4178 actores_cerca: Llama a la rutina de cada una de las ocho fichas de 7D00
+C 0x417b cola: Si el VDP esta libre, manda la primera orden de la cola
+C 0x417e bateo_vacia: Vacia la cola del VDP
+C 0x4183 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x4188 bateo_cuadro: Un cuadro
+C 0x4190 0xCC04 como acaba el lanzamiento: 0 strike, 1 bola, 2 base por bolas, 3 pelotazo, 4 tres strikes, 5 pausa
+C 0x4195 bateo_regala: Base por bolas o pelotazo
+C 0x4199 bateo_bola: Cuatro bolas valen lo que un jonron
+C 0x41a7 0xCC04 como acaba el lanzamiento: 0 strike, 1 bola, 2 base por bolas, 3 pelotazo, 4 tres strikes, 5 pausa
+C 0x41aa rotulo: Ensena el resultado 48 cuadros y lo borra
+C 0x41b1 bateo_acaba: ¿Se ha terminado el duelo? Si no, cuentas a cero y otra vez
+C 0x41b3 0xCC08 bolas
+C 0x41ba lanzamiento: Marcador, los dos nombres, y espera el lanzamiento
+C 0x41bf 0xCC04 como acaba el lanzamiento: 0 strike, 1 bola, 2 base por bolas, 3 pelotazo, 4 tres strikes, 5 pausa
+C 0x41c2 rotulo: Ensena el resultado 48 cuadros y lo borra
+C 0x41c5 0xCC0A jonrones
+C 0x41c9 fin_duelo: Modo 0
+C 0x41cd 0xCC07 strikes
+C 0x41d0 0xCC08 bolas
+C 0x41d3 bateo: Prepara la vista de cerca
+C 0x41d6 pinta_rotulo: El de CC04
+C 0x41d9 0xCC04 como acaba el lanzamiento: 0 strike, 1 bola, 2 base por bolas, 3 pelotazo, 4 tres strikes, 5 pausa
+C 0x41e1 0xCC04 como acaba el lanzamiento: 0 strike, 1 bola, 2 base por bolas, 3 pelotazo, 4 tres strikes, 5 pausa
+C 0x41e8 suena: A = sonido
+C 0x41ed espera_cuadro: Espera la interrupcion siguiente
+C 0x41f0 rotulo_espera: Los 48 cuadros
+C 0x41f2 borra_rotulo: Repone el fondo que habia debajo
+C 0x41f8 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x41fd pausa_demo: En la demostracion, el boton 1 vuelve al titulo
+C 0x4204 0xCD12 fila 7 del teclado: ahora y antes
+C 0x420f 0xCC04 como acaba el lanzamiento: 0 strike, 1 bola, 2 base por bolas, 3 pelotazo, 4 tres strikes, 5 pausa
+C 0x4212 pinta_rotulo: El de CC04
+C 0x4218 espera_cuadro: Espera la interrupcion siguiente
+C 0x421b 0xCD12 fila 7 del teclado: ahora y antes
+C 0x4220 pausa_espera: Hasta que se vuelva a pulsar
+C 0x4224 pausa_espera: Hasta que se vuelva a pulsar
+C 0x422d 0xCC04 como acaba el lanzamiento: 0 strike, 1 bola, 2 base por bolas, 3 pelotazo, 4 tres strikes, 5 pausa
+C 0x4231 mandos: L = lo que pulsa cualquiera de los dos
+C 0x423b calla: Para todo
+C 0x423e a_empezar: Vuelve al titulo
+C 0x4241 espera_cuadro: Espera la interrupcion siguiente
+C 0x4244 apaga: Pantalla apagada y el color 7 en negro
+C 0x4247 borra_sprites: Vacia las dos tablas de sprites
+C 0x424c 0xCD19 juego de patrones de sprites (R#6)
+C 0x424f campo_lejos: Tres columnas mas a cada lado
+C 0x4255 0xCD20 camara: Y, fraccion
+C 0x4258 0xCD24 lo que se ve: Y
+C 0x425e 0xCD22 camara: X, fraccion
+C 0x4261 0xCD26 lo que se ve: X
+C 0x4267 0xCD28 camara: velocidad en Y
+C 0x426a 0xCD2A camara: velocidad en X
+C 0x426d 0xCD2C camara: ultimo sentido en Y
+C 0x4272 suena: A = sonido
+C 0x4275 espera_cuadro: Espera la interrupcion siguiente
+C 0x4278 espera_cuadro: Espera la interrupcion siguiente
+C 0x427b enciende: Pantalla encendida
+C 0x427e 0x7D00 bateador o bola golpeada: marcas
+C 0x4281 0x7D01 bateador o bola golpeada: postura o figura
+C 0x428c 0xCD1C la primera orden de la cola
+C 0x428f 0xCD1D ordenes del VDP en cola
+C 0x4294 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x4298 0xCC04 como acaba el golpe: 0 eliminado, 1 falta, 2 jonron
+C 0x429b espera_vaciando: Lo mismo, y mientras vacia la cola del VDP
+C 0x429e camara: Mueve la camara y pinta la fila y la columna que asoman
+C 0x42a1 sprites_lejos: Las 21 fichas, a cuatro puntos por unidad y descontando la camara
+C 0x42a4 actores_lejos: Lo mismo con las 21 de la vista de lejos
+C 0x42a7 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x42ac vuelo_cuadro: Cuadro, camara, sprites y actores hasta que la bola se pare
+C 0x42ae 0xCC04 como acaba el golpe: 0 eliminado, 1 falta, 2 jonron
+C 0x42b3 jonron: El letrero del jonron, hecho con sprites grandes
+C 0x42b8 vuelo_falta: Una falta es un strike, pero no el tercero, salvo si era un toque
+C 0x42be vuelo_acaba: ¿Se ha terminado el duelo?
+C 0x42c0 0xCC07 strikes
+C 0x42cd bateo: Prepara la vista de cerca
+C 0x42d1 bateo: Prepara la vista de cerca
+C 0x42d8 bateo: Prepara la vista de cerca
+C 0x42db 0xCC0B eliminados
+C 0x42df fin_duelo: Modo 0
+C 0x42e3 0xCC07 strikes
+C 0x42e6 0xCC08 bolas
+C 0x42e9 bateo: Prepara la vista de cerca
+C 0x42ec calla: Para todo
+C 0x42ef borra_sprites: Vacia las dos tablas de sprites
+C 0x42f2 0x7D00 bateador o bola golpeada: marcas
+C 0x42f5 0x7D01 bateador o bola golpeada: postura o figura
+C 0x4301 0xCD19 juego de patrones de sprites (R#6)
+C 0x4304 letrero_jonron: Sprites al doble de tamano y el letrero en la ficha 0
+C 0x430a 0xCD28 camara: velocidad en Y
+C 0x4310 0xCD2A camara: velocidad en X
+C 0x4315 suena: A = sonido
+C 0x431b espera_vaciando: Lo mismo, y mientras vacia la cola del VDP
+C 0x431e camara: Mueve la camara y pinta la fila y la columna que asoman
+C 0x4321 sprites_lejos: Las 21 fichas, a cuatro puntos por unidad y descontando la camara
+C 0x4324 colores_grada: El color 9, al azar
+C 0x4327 0xCD20 camara: Y, fraccion
+C 0x432e 0x7D04 bateador o bola golpeada: Y, fraccion
+C 0x4332 jonron_sube: La camara sube, la grada cambia de color y el letrero la sigue
+C 0x4337 0xCD28 camara: velocidad en Y
+C 0x433d espera_vaciando: Lo mismo, y mientras vacia la cola del VDP
+C 0x4340 camara: Mueve la camara y pinta la fila y la columna que asoman
+C 0x4343 sprites_lejos: Las 21 fichas, a cuatro puntos por unidad y descontando la camara
+C 0x4346 colores_grada: El color 9, al azar
+C 0x434a jonron_quieto: Solo la grada
+C 0x434c borra_sprites: Vacia las dos tablas de sprites
+C 0x434f sprites_normales: Quita la ampliacion
+C 0x4352 0xCC0A jonrones
+C 0x4356 fin_duelo: Modo 0
+C 0x435a 0xCC05 la musica ya suena
+C 0x435d 0xCC07 strikes
+C 0x4360 0xCC08 bolas
+C 0x4363 bateo: Prepara la vista de cerca
+C 0x4366 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x436f fin_dos: Modo 2
+C 0x4374 fin_lanzando: Modo 1
+C 0x437a fin_bateando: Cinco eliminados y ni un jonron
+C 0x4382 fin_ya: 0xFF, ha perdido
+C 0x4385 0xCC0D lanzador: cual (0 a 29)
+C 0x438a fin_sigue: 0
+C 0x438d 0xCC0B eliminados
+C 0x4393 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x4396 0xCC0E para continuar: estadio
+C 0x4399 0xCC0C bateador: cual (0 a 29)
+C 0x439c 0xCC0F para continuar: bateador
+C 0x439f 0xCC0D lanzador: cual (0 a 29)
+C 0x43a2 0xCC10 para continuar: lanzador
+C 0x43a9 0xCC0B eliminados
+C 0x43ae fin_lanzando2: ¿Algun jonron?
+C 0x43b0 0xCC0C bateador: cual (0 a 29)
+C 0x43b8 0xCC0C bateador: cual (0 a 29)
+C 0x43bf 0xCC0A jonrones
+C 0x43c4 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x43c7 0xCC0E para continuar: estadio
+C 0x43ca 0xCC0C bateador: cual (0 a 29)
+C 0x43cd 0xCC0F para continuar: bateador
+C 0x43d0 0xCC0D lanzador: cual (0 a 29)
+C 0x43d3 0xCC10 para continuar: lanzador
+C 0x43e9 0xCC0A jonrones
+C 0x43ee fin_demo2: Al titulo
+C 0x43f0 0xCC0B eliminados
+C 0x43f7 calla: Para todo
+C 0x43fa a_empezar: Vuelve al titulo
+C 0x43fd 0xCC0A jonrones
+C 0x4404 fin_dos3: Al resultado
+C 0x4406 0xCC0B eliminados
+C 0x440e 0xCC02 resultado: 0 ha ganado, 0xFF ha perdido, 0x1E ha ganado a los 30
+C 0x4412 calla: Para todo
+C 0x4415 resultado: Quien ha ganado, con la musica 5
+C 0x4419 fin_ensena: Tira la vuelta y ensena el resultado
+C 0x441b no hace nada: pierde tiempo
+C 0x441d 0xCC02 resultado: 0 ha ganado, 0xFF ha perdido, 0x1E ha ganado a los 30
+C 0x4421 calla: Para todo
+C 0x4424 resultado: Quien ha ganado, con la musica 5
+C 0x4427 espera_cuadro: Espera la interrupcion siguiente
+C 0x442a apaga: Pantalla apagada y el color 7 en negro
+C 0x442d lineas212: R#9
+C 0x4430 borra_sprites: Vacia las dos tablas de sprites
+C 0x4433 calla: Para todo
+C 0x4436 campo_entero: La primera pantalla de la columna del centro
+C 0x443c 0xCD24 lo que se ve: Y
+C 0x4442 0xCD26 lo que se ve: X
+C 0x4445 sonido 0x01
+C 0x4447 suena: A = sonido
+C 0x444a espera_cuadro: Espera la interrupcion siguiente
+C 0x444d espera_cuadro: Espera la interrupcion siguiente
+C 0x4450 colores_partido: La paleta del partido, con los colores de los dos equipos
+C 0x4453 enciende: Pantalla encendida
+C 0x4459 espera_cuadro: Espera la interrupcion siguiente
+C 0x445d ¿BC = 0?
+C 0x445f presenta_fin: Calla
+C 0x4461 mandos: L = lo que pulsa cualquiera de los dos
+C 0x4465 presenta_espera: Mira el boton
+C 0x4469 presenta_espera: Mira el boton
+C 0x446b calla: Para todo
+C 0x446e sube_titulo2: Y otros 8 KB
+C 0x4474 titulo: Pinta el titulo en dos mitades y pone la musica 4
+C 0x447e 0xCC05 la musica ya suena
+C 0x4481 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x448c menus_lanzador: Elige lanzador
+C 0x448f elige_bateador: La lista de los 30 y el cursor
+C 0x4496 elige_lanzador: Lo mismo con los 30 lanzadores
+C 0x4499 elige_estadio: Dome o Aozora
+C 0x449c espera_cuadro: Espera la interrupcion siguiente
+C 0x449f apaga: Pantalla apagada y el color 7 en negro
+C 0x44a2 lineas192: R#9
+C 0x44a5 borra_sprites: Vacia las dos tablas de sprites
+C 0x44a8 calla: Para todo
+C 0x44ab fondo_titulo: Las dos mitades del titulo, y guarda el fondo de las listas en 7D00
+C 0x44ae marca_modo: Invierte los colores del modo elegido
+C 0x44b4 0xCD24 lo que se ve: Y
+C 0x44ba 0xCD26 lo que se ve: X
+C 0x44bf suena: A = sonido
+C 0x44c2 espera_cuadro: Espera la interrupcion siguiente
+C 0x44c5 espera_cuadro: Espera la interrupcion siguiente
+C 0x44c8 la paleta
+C 0x44cb pon_paleta: Los 16 colores de HL
+C 0x44ce enciende: Pantalla encendida
+C 0x44d1 espera_cuadro: Espera la interrupcion siguiente
+C 0x44d4 0xCD26 lo que se ve: X
+C 0x44df 0xCD26 lo que se ve: X
+C 0x44e2 mandos: L = lo que pulsa cualquiera de los dos
+C 0x44e6 titulo_entra: Lo desplaza de un lado al otro
+C 0x44ef 0xCD26 lo que se ve: X
+C 0x44f7 espera_cuadro: Espera la interrupcion siguiente
+C 0x44fc ¿BC = 0?
+C 0x44fe modo_demo: Nadie ha tocado nada
+C 0x4500 mandos: L = lo que pulsa cualquiera de los dos
+C 0x4504 modo_espera: Cuatro direcciones y boton 1
+C 0x4508 modo_elegido: Si STOP esta pulsada, el bit 7
+C 0x450c modo_espera: Cuatro direcciones y boton 1
+C 0x450f marca_modo: Invierte los colores del modo elegido
+C 0x4515 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x4518 modo_baja: Hacia abajo
+C 0x451e modo_cambia: Pinta la marca en su sitio y vuelve a contar
+C 0x4522 modo_cambia: Pinta la marca en su sitio y vuelve a contar
+C 0x4526 modo_primero: Del ultimo al primero
+C 0x4529 modo_cambia: Pinta la marca en su sitio y vuelve a contar
+C 0x452c 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x452f marca_modo: Invierte los colores del modo elegido
+C 0x4535 modo_espera: Cuatro direcciones y boton 1
+C 0x4539 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x453c modo_fin: Calla
+C 0x453e 0xCD12 fila 7 del teclado: ahora y antes
+C 0x4543 modo_fin: Calla
+C 0x4545 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x454a 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x454d calla: Para todo
+C 0x4550 pinta_bateadores: La lista, en las paginas 2 y 3
+C 0x4553 bate_mando: Sube y baja
+C 0x4556 espera_cuadro: Espera la interrupcion siguiente
+C 0x4559 apaga: Pantalla apagada y el color 7 en negro
+C 0x455c lineas192: R#9
+C 0x455f borra_sprites: Vacia las dos tablas de sprites
+C 0x4562 borra_pagina2: Borra las paginas 2 y 3
+C 0x4565 lista_bateadores: La cabecera y las 30 lineas
+C 0x4568 marca_bateador: La linea del bateador elegido
+C 0x456e 0xCD24 lo que se ve: Y
+C 0x4574 0xCD26 lo que se ve: X
+C 0x4577 0xCC05 la musica ya suena
+C 0x457b pinta_bateadores2: Su paleta y la repeticion del mando
+C 0x457e 0xCC05 la musica ya suena
+C 0x4583 suena: A = sonido
+C 0x4586 espera_cuadro: Espera la interrupcion siguiente
+C 0x4589 espera_cuadro: Espera la interrupcion siguiente
+C 0x458c la paleta
+C 0x458f pon_paleta: Los 16 colores de HL
+C 0x4592 enciende: Pantalla encendida
+C 0x4597 0xCD1A repeticion del mando: cada cuantos cuadros
+C 0x459a 0xCD1B repeticion: cuenta
+C 0x459e espera_cuadro: Espera la interrupcion siguiente
+C 0x45a1 mando1: El del primero
+C 0x45a7 bate_mueve: Boton 1, elegido
+C 0x45ac bate_mando: Sube y baja
+C 0x45ae 0xCD1B repeticion: cuenta
+C 0x45b2 0xCD1B repeticion: cuenta
+C 0x45b5 bate_mando: Sube y baja
+C 0x45b7 0xCD1A repeticion del mando: cada cuantos cuadros
+C 0x45bc bate_mueve: Boton 1, elegido
+C 0x45bf 0xCD1A repeticion del mando: cada cuantos cuadros
+C 0x45c2 0xCD1B repeticion: cuenta
+C 0x45c8 bate_fin: Elegido
+C 0x45cc bate_mando: Sube y baja
+C 0x45d0 0xCC0C bateador: cual (0 a 29)
+C 0x45d3 bate_baja: Hacia abajo
+C 0x45d6 bate_mando: Sube y baja
+C 0x45de 0xCD25 lo que se ve: Y, alto
+C 0x45e3 bate_pon: Borra la marca, cambia y la vuelve a pintar
+C 0x45e6 0xCD25 lo que se ve: Y, alto
+C 0x45ea bate_pon: Borra la marca, cambia y la vuelve a pintar
+C 0x45ee bate_mando: Sube y baja
+C 0x45f2 x2
+C 0x45f6 0xCD25 lo que se ve: Y, alto
+C 0x45fd bate_pon: Borra la marca, cambia y la vuelve a pintar
+C 0x4602 0xCD25 lo que se ve: Y, alto
+C 0x4607 marca_bateador: La linea del bateador elegido
+C 0x460b 0xCC0C bateador: cual (0 a 29)
+C 0x460e marca_bateador: La linea del bateador elegido
+C 0x4611 bate_mando: Sube y baja
+C 0x4614 pinta_lanzadores: La lista, en las paginas 2 y 3
+C 0x4617 lanza_mando: Con el mando de quien lanza
+C 0x461a espera_cuadro: Espera la interrupcion siguiente
+C 0x461d apaga: Pantalla apagada y el color 7 en negro
+C 0x4620 lineas192: R#9
+C 0x4623 borra_sprites: Vacia las dos tablas de sprites
+C 0x4626 borra_pagina2: Borra las paginas 2 y 3
+C 0x4629 lista_lanzadores: Igual para los lanzadores
+C 0x462c marca_lanzador: La del lanzador
+C 0x4632 0xCD24 lo que se ve: Y
+C 0x4638 0xCD26 lo que se ve: X
+C 0x463b 0xCC05 la musica ya suena
+C 0x463f pinta_lanzadores2: Su paleta y la repeticion del mando
+C 0x4642 0xCC05 la musica ya suena
+C 0x4647 suena: A = sonido
+C 0x464a espera_cuadro: Espera la interrupcion siguiente
+C 0x464d espera_cuadro: Espera la interrupcion siguiente
+C 0x4650 la paleta
+C 0x4653 pon_paleta: Los 16 colores de HL
+C 0x4656 enciende: Pantalla encendida
+C 0x465b 0xCD1A repeticion del mando: cada cuantos cuadros
+C 0x465e 0xCD1B repeticion: cuenta
+C 0x4662 espera_cuadro: Espera la interrupcion siguiente
+C 0x4665 mando_lanza: El de quien lanza
+C 0x466b lanza_mueve: Boton 1, elegido
+C 0x4670 lanza_mando: Con el mando de quien lanza
+C 0x4672 0xCD1B repeticion: cuenta
+C 0x4676 0xCD1B repeticion: cuenta
+C 0x4679 lanza_mando: Con el mando de quien lanza
+C 0x467b 0xCD1A repeticion del mando: cada cuantos cuadros
+C 0x4680 lanza_mueve: Boton 1, elegido
+C 0x4683 0xCD1A repeticion del mando: cada cuantos cuadros
+C 0x4686 0xCD1B repeticion: cuenta
+C 0x468c lanza_fin: Elegido
+C 0x4690 lanza_mando: Con el mando de quien lanza
+C 0x4694 0xCC0D lanzador: cual (0 a 29)
+C 0x4697 lanza_baja: Hacia abajo
+C 0x469a lanza_mando: Con el mando de quien lanza
+C 0x469e x2
+C 0x46a2 0xCD25 lo que se ve: Y, alto
+C 0x46a7 lanza_pon: Borra la marca, cambia y la vuelve a pintar
+C 0x46aa 0xCD25 lo que se ve: Y, alto
+C 0x46ae lanza_pon: Borra la marca, cambia y la vuelve a pintar
+C 0x46b2 lanza_mando: Con el mando de quien lanza
+C 0x46b6 x2
+C 0x46ba 0xCD25 lo que se ve: Y, alto
+C 0x46c1 lanza_pon: Borra la marca, cambia y la vuelve a pintar
+C 0x46c6 0xCD25 lo que se ve: Y, alto
+C 0x46cb marca_lanzador: La del lanzador
+C 0x46cf 0xCC0D lanzador: cual (0 a 29)
+C 0x46d2 marca_lanzador: La del lanzador
+C 0x46d5 lanza_mando: Con el mando de quien lanza
+C 0x46d8 espera_cuadro: Espera la interrupcion siguiente
+C 0x46db apaga: Pantalla apagada y el color 7 en negro
+C 0x46de lineas192: R#9
+C 0x46e1 borra_sprites: Vacia las dos tablas de sprites
+C 0x46e4 fondo_elegir: El de elegir, que se quedo en 7D00
+C 0x46e7 marca_estadio: La del estadio
+C 0x46ed 0xCD24 lo que se ve: Y
+C 0x46f3 0xCD26 lo que se ve: X
+C 0x46f6 0xCC05 la musica ya suena
+C 0x46fa estadio_paleta: Su paleta
+C 0x46fd 0xCC05 la musica ya suena
+C 0x4700 sonido 0x03
+C 0x4702 suena: A = sonido
+C 0x4705 espera_cuadro: Espera la interrupcion siguiente
+C 0x4708 espera_cuadro: Espera la interrupcion siguiente
+C 0x470b la paleta
+C 0x470e pon_paleta: Los 16 colores de HL
+C 0x4711 enciende: Pantalla encendida
+C 0x4714 espera_cuadro: Espera la interrupcion siguiente
+C 0x4717 mandos: L = lo que pulsa cualquiera de los dos
+C 0x471b estadio_mando: Izquierda o derecha cambian de uno a otro
+C 0x471f estadio_fin: Calla
+C 0x4723 estadio_mando: Izquierda o derecha cambian de uno a otro
+C 0x4725 marca_estadio: La del estadio
+C 0x4728 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x472d 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x4730 marca_estadio: La del estadio
+C 0x4733 estadio_mando: Izquierda o derecha cambian de uno a otro
+C 0x4735 calla: Para todo
+C 0x4738 apaga: Pantalla apagada y el color 7 en negro
+C 0x473b guarda_fondo: Copia un trozo de la pantalla para el resultado
+C 0x473e sube_resultado: Los del resultado
+C 0x4741 espera_cuadro: Espera la interrupcion siguiente
+C 0x4744 lineas192: R#9
+C 0x4747 borra_sprites: Vacia las dos tablas de sprites
+C 0x474a calla: Para todo
+C 0x474d fondo_resultado: El del resultado
+C 0x4750 textos_resultado: El nombre de quien juega y si gana, y lo que viene
+C 0x4753 repone_fondo: Y lo devuelve
+C 0x4759 0xCD24 lo que se ve: Y
+C 0x475f 0xCD26 lo que se ve: X
+C 0x4764 suena: A = sonido
+C 0x4767 espera_cuadro: Espera la interrupcion siguiente
+C 0x476a espera_cuadro: Espera la interrupcion siguiente
+C 0x476d la paleta
+C 0x4770 pon_paleta: Los 16 colores de HL
+C 0x4773 enciende: Pantalla encendida
+C 0x4779 espera_cuadro: Espera la interrupcion siguiente
+C 0x477d ¿BC = 0?
+C 0x477f resultado_fin: Con victoria, el duelo siguiente
+C 0x4781 mandos: L = lo que pulsa cualquiera de los dos
+C 0x4785 resultado_espera: O hasta que se pulse
+C 0x4789 resultado_espera: O hasta que se pulse
+C 0x478b calla: Para todo
+C 0x478e 0xCC02 resultado: 0 ha ganado, 0xFF ha perdido, 0x1E ha ganado a los 30
+C 0x4792 duelo: Sube a la VRAM a quien toque
+C 0x4795 a_empezar: Vuelve al titulo
+C 0x4798 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x479d lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x47a2 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x47a8 27 filas
+C 0x47aa pinta_pagina2: C filas de 32 casillas desde HL, a la pagina 2
+C 0x47ad la orden, en 0x47B9
+C 0x47b0 vdp_orden_hl: La de HL
+C 0x47b6 vdp_orden_hl: La de HL
+C 0x47d7 banco 0x04
+C 0x47d9 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x47df 0x7D00 bateador o bola golpeada: marcas
+C 0x47e9 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x47ec las casillas
+C 0x47ef 24 filas
+C 0x47f1 pinta_pagina2: C filas de 32 casillas desde HL, a la pagina 2
+C 0x47f9 pinta_pagina3: Y a la 3
+C 0x47fc banco 0x04
+C 0x47fe lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x4803 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x480b pinta_pagina2: C filas de 32 casillas desde HL, a la pagina 2
+C 0x4810 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4813 0x7D00 bateador o bola golpeada: marcas
+C 0x4818 pinta_pagina2: C filas de 32 casillas desde HL, a la pagina 2
+C 0x481b cambia de registros
+C 0x481f pinta_filas: Con la orden de HL'
+C 0x4821 cambia de registros
+C 0x4825 pinta_filas: Con la orden de HL'
+C 0x4827 0xCD00 orden del VDP: X de origen
+C 0x482f cambia de registros
+C 0x4835 casilla: La casilla A de la hoja, y avanza 8 puntos
+C 0x483a pinta_fila1: Una
+C 0x483c 0xCD06 orden: Y de destino
+C 0x4841 0xCD06 orden: Y de destino
+C 0x4845 pinta_fila: 32 casillas
+C 0x4866 letras_menu: Letras copiadas tal cual
+C 0x4869 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4870 letra: La letra A
+C 0x4873 texto_letra: Una letra
+C 0x4875 letras_menu: Letras copiadas tal cual
+C 0x4878 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x487d letra: La letra A
+C 0x4882 texto_letras: B letras seguidas
+C 0x488a numero2_dec: Cuantas decenas
+C 0x4891 numero2_hueco: Deja el hueco
+C 0x4895 letra: La letra A
+C 0x4898 numero2_uni: Las unidades
+C 0x489a 0xCD04 orden: X de destino
+C 0x489f 0xCD04 orden: X de destino
+C 0x48a5 letra: La letra A
+C 0x48af numero3_cen: Cuantas centenas
+C 0x48b6 numero3_hueco: Sin centenas
+C 0x48bc letra: La letra A
+C 0x48bf numero3_dec: Las decenas
+C 0x48c1 0xCD04 orden: X de destino
+C 0x48c6 0xCD04 orden: X de destino
+C 0x48cf numero3_dec1: Cuantas
+C 0x48d6 numero3_hueco2: Tampoco decenas
+C 0x48db letra: La letra A
+C 0x48de numero3_uni: Las unidades
+C 0x48e0 0xCD04 orden: X de destino
+C 0x48e5 0xCD04 orden: X de destino
+C 0x48eb letra: La letra A
+C 0x48f1 letra: La letra A
+C 0x48fe media_cen: Cuantas centenas
+C 0x4905 letra: La letra A
+C 0x490f media_dec: Cuantas decenas
+C 0x4917 letra: La letra A
+C 0x491d letra: La letra A
+C 0x4929 efectividad_cen: Las unidades de verdad
+C 0x4930 letra: La letra A
+C 0x4935 letra: La letra A
+C 0x493f efectividad_dec: La primera decimal
+C 0x4947 letra: La letra A
+C 0x494d letra: La letra A
+C 0x4952 letra_kana: Los katakana
+C 0x4956 casilla: La casilla A de la hoja, y avanza 8 puntos
+C 0x495a casilla: La casilla A de la hoja, y avanza 8 puntos
+C 0x4962 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4966 0xCD02 orden: Y de origen
+C 0x496b x4
+C 0x496c x8
+C 0x496d 0xCD00 orden del VDP: X de origen
+C 0x4970 vdp_orden: La de CD00
+C 0x4973 0xCD04 orden: X de destino
+C 0x4978 0xCD04 orden: X de destino
+C 0x497c cambia de registros
+C 0x4980 letras_pon: La orden de HL' y la hoja 0xD0
+C 0x4982 cambia de registros
+C 0x4986 0xCD00 orden del VDP: X de origen
+C 0x4990 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4993 cambia de registros
+C 0x49b6 0xCD06 orden: Y de destino
+C 0x49bc 0xCD04 orden: X de destino
+C 0x49c0 0xCC04 que ha pasado; en la vista de cerca, el rotulo
+C 0x49c5 x4
+C 0x49c6 x8
+C 0x49c7 x16
+C 0x49d0 vdp_orden_hl: La de HL
+C 0x4a30 vdp_orden_hl: La de HL
+C 0x4a43 0x0007 el puerto del VDP
+C 0x4a48 0xF3E0 copia de R#1
+C 0x4a4d 0xF3E0 copia de R#1
+C 0x4a52 R#1
+C 0x4a57 0x7D00 bateador o bola golpeada: marcas
+C 0x4a62 +0x02 lista de sprites (bajo)
+C 0x4a65 +0x03 lista de sprites (alto)
+C 0x4a68 0xCD20 camara: Y, fraccion
+C 0x4a6f +0x04 Y, fraccion
+C 0x4a72 +0x05 Y
+C 0x4a75 0xCD22 camara: X, fraccion
+C 0x4a7c +0x06 X, fraccion
+C 0x4a7f +0x07 X
+C 0x4ac5 0x0007 el puerto del VDP
+C 0x4aca 0xF3E0 copia de R#1
+C 0x4acf 0xF3E0 copia de R#1
+C 0x4ad4 R#1
+C 0x4ada letras_marcador: Letras sin su fondo
+C 0x4add X = 100, Y = 104
+C 0x4ae0 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4ae6 numero3: A en tres cifras, sin ceros delante
+C 0x4aec texto_letra: Una letra
+C 0x4af7 vdp_orden_hl: La de HL
+C 0x4b09 letras_marcador: Letras sin su fondo
+C 0x4b0c X = 8, Y = 88
+C 0x4b0f sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4b14 letra: La letra A
+C 0x4b17 0xCC0A jonrones
+C 0x4b1b numero2: A en dos cifras
+C 0x4b1e X = 8, Y = 96
+C 0x4b21 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4b26 letra: La letra A
+C 0x4b29 0xCC0B eliminados
+C 0x4b2c numero2: A en dos cifras
+C 0x4b2f X = 8, Y = 112
+C 0x4b32 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4b37 letra: La letra A
+C 0x4b3a 0xCC07 strikes
+C 0x4b3d marcador_puntos: A puntos seguidos
+C 0x4b40 X = 8, Y = 120
+C 0x4b43 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4b48 letra: La letra A
+C 0x4b4b 0xCC08 bolas
+C 0x4b4e marcador_puntos: A puntos seguidos
+C 0x4b51 X = 8, Y = 128
+C 0x4b54 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4b59 letra: La letra A
+C 0x4b5c 0xCC09 eliminados del marcador: siempre 0
+C 0x4b5f marcador_puntos: A puntos seguidos
+C 0x4b67 letra: La letra A
+C 0x4b6b marcador_punto: Uno
+C 0x4b6e letras_marcador: Letras sin su fondo
+C 0x4b71 ficha_bateador: Equipo, nombre, media y jonrones
+C 0x4b74 ficha_lanzador: Equipo, nombre y carreras limpias
+C 0x4b77 X = 16, Y = 152
+C 0x4b7a sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4b7d 0xCC19 bateador: equipo
+C 0x4b80 equipo: Las dos letras del equipo A, entre guiones
+C 0x4b83 X = 16, Y = 168
+C 0x4b86 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4b89 0xCC14 bateador: nombre (5 letras)
+C 0x4b8c 5 letras
+C 0x4b8e texto_letras: B letras seguidas
+C 0x4b91 X = 16, Y = 184
+C 0x4b94 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4b97 0xCC1E bateador: media
+C 0x4b9a media: HL como media de bateo
+C 0x4b9d X = 16, Y = 200
+C 0x4ba0 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4ba5 letra: La letra A
+C 0x4ba8 letra 0x52
+C 0x4baa letra: La letra A
+C 0x4bad 0xCC1B bateador: jonrones
+C 0x4bb0 numero2: A en dos cifras
+C 0x4bb3 X = 200, Y = 152
+C 0x4bb6 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4bb9 0xCC29 lanzador: equipo
+C 0x4bbc equipo: Las dos letras del equipo A, entre guiones
+C 0x4bbf X = 200, Y = 168
+C 0x4bc2 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4bc5 0xCC24 lanzador: nombre (5 letras)
+C 0x4bc8 5 letras
+C 0x4bca texto_letras: B letras seguidas
+C 0x4bcd X = 200, Y = 184
+C 0x4bd0 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4bd5 letra: La letra A
+C 0x4bd8 0xCC30 lanzador: carreras limpias
+C 0x4bdb efectividad: HL como carreras limpias
+C 0x4bdf letra 0x2D
+C 0x4be1 letra: La letra A
+C 0x4bef letra: La letra A
+C 0x4bf7 letra: La letra A
+C 0x4bfc letra: La letra A
+C 0x4bff X = 32, Y = 0
+C 0x4c05 texto: DE = texto hasta un cero, H = X, L = Y
+C 0x4c0a 0xCD06 orden: Y de destino
+C 0x4c13 linea_bateador: Nombre, equipo, lado, jonrones y media
+C 0x4c17 lista_bateador: Una linea
+C 0x4c2f lb_nombre: Cinco letras
+C 0x4c32 lb_equipo: Sus dos letras
+C 0x4c35 lb_lado: Derecho, zurdo o los dos
+C 0x4c38 lb_jonrones: Los jonrones
+C 0x4c3b lb_salta: Dos bytes que no se ensenan
+C 0x4c3e lb_media: La media
+C 0x4c41 0xCD06 orden: Y de destino
+C 0x4c46 0xCD06 orden: Y de destino
+C 0x4c4c 0xCD04 orden: X de destino
+C 0x4c4f 5 letras
+C 0x4c52 texto_letras: B letras seguidas
+C 0x4c59 0xCD04 orden: X de destino
+C 0x4c5e x2
+C 0x4c67 2 letras
+C 0x4c69 texto_letras: B letras seguidas
+C 0x4c71 0xCD04 orden: X de destino
+C 0x4c7a lb_ambos: S
+C 0x4c7e lb_pinta: La letra
+C 0x4c80 letra 0x53
+C 0x4c82 letra: La letra A
+C 0x4c8a 0xCD04 orden: X de destino
+C 0x4c8f numero2: A en dos cifras
+C 0x4c9a 0xCD04 orden: X de destino
+C 0x4ca2 media: HL como media de bateo
+C 0x4cad X = 32, Y = 0
+C 0x4cb3 texto: DE = texto hasta un cero, H = X, L = Y
+C 0x4cb8 0xCD06 orden: Y de destino
+C 0x4cc1 linea_lanzador: Nombre, equipo, brazo, km/h, sus curvas, la caida y la efectividad
+C 0x4cc5 lista_lanzador: Una linea
+C 0x4cde ll_nombre: Cinco letras
+C 0x4ce1 ll_equipo: Sus dos letras
+C 0x4ce4 ll_brazo: Diestro o zurdo, y si lanza de lado
+C 0x4ce7 ll_kmh: La velocidad
+C 0x4cea ll_salta: Un byte que no se ensena
+C 0x4ced ll_curva1: La curva hacia la derecha
+C 0x4cf0 ll_curva2: Y hacia la izquierda
+C 0x4cf3 ll_caida: La que cae
+C 0x4cf6 ll_efectividad: Las carreras limpias
+C 0x4cf9 0xCD06 orden: Y de destino
+C 0x4cfe 0xCD06 orden: Y de destino
+C 0x4d04 0xCD04 orden: X de destino
+C 0x4d07 5 letras
+C 0x4d0a texto_letras: B letras seguidas
+C 0x4d11 0xCD04 orden: X de destino
+C 0x4d16 x2
+C 0x4d1f 2 letras
+C 0x4d21 texto_letras: B letras seguidas
+C 0x4d29 0xCD04 orden: X de destino
+C 0x4d33 letra: La letra A
+C 0x4d39 ll_brazo2: Por arriba
+C 0x4d3d letra: La letra A
+C 0x4d45 0xCD04 orden: X de destino
+C 0x4d4a numero3: A en tres cifras, sin ceros delante
+C 0x4d54 0xCD04 orden: X de destino
+C 0x4d59 numero2: A en dos cifras
+C 0x4d61 0xCD04 orden: X de destino
+C 0x4d66 numero2: A en dos cifras
+C 0x4d6e 0xCD04 orden: X de destino
+C 0x4d73 numero2: A en dos cifras
+C 0x4d7b 0xCD04 orden: X de destino
+C 0x4d83 efectividad: HL como carreras limpias
+C 0x4d8f 0xCD00 orden del VDP: X de origen
+C 0x4d97 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x4d9b x4
+C 0x4d9c x8
+C 0x4d9d x16
+C 0x4da0 0xCD06 orden: Y de destino
+C 0x4da3 vdp_orden: La de CD00
+C 0x4db8 0xCD00 orden del VDP: X de origen
+C 0x4dc0 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x4dc4 vdp_orden: La de CD00
+C 0x4dc9 0xCD04 orden: X de destino
+C 0x4dcc vdp_orden: La de CD00
+C 0x4de1 0xCD00 orden del VDP: X de origen
+C 0x4de9 0xCC0C bateador: cual (0 a 29)
+C 0x4dec x2
+C 0x4ded x4
+C 0x4dee x8
+C 0x4df1 0xCD06 orden: Y de destino
+C 0x4df4 vdp_orden: La de CD00
+C 0x4e09 0xCD00 orden del VDP: X de origen
+C 0x4e11 0xCC0D lanzador: cual (0 a 29)
+C 0x4e14 x2
+C 0x4e15 x4
+C 0x4e16 x8
+C 0x4e19 0xCD06 orden: Y de destino
+C 0x4e1c vdp_orden: La de CD00
+C 0x4e2e 0xCC14 bateador: nombre (5 letras)
+C 0x4e31 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x4e36 textos_nombre: Su nombre
+C 0x4e38 0xCC24 lanzador: nombre (5 letras)
+C 0x4e3b X = 96, Y = 40
+C 0x4e3e 5 letras
+C 0x4e40 texto_n: Igual, pero B letras
+C 0x4e43 X = 160, Y = 40
+C 0x4e46 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4e50 textos_gana: Con dos jugadores no viene nadie mas
+C 0x4e55 texto_letra: Una letra
+C 0x4e58 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x4e5d textos_sigue: Continua o se acaba
+C 0x4e61 0xCC02 resultado: 0 ha ganado, 0xFF ha perdido, 0x1E ha ganado a los 30
+C 0x4e67 0xCD00 orden del VDP: X de origen
+C 0x4e71 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4e74 X = 96, Y = 120
+C 0x4e77 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4e7d 0xCC02 resultado: 0 ha ganado, 0xFF ha perdido, 0x1E ha ganado a los 30
+C 0x4e81 textos_fin: La ultima linea
+C 0x4e88 textos_fin: La ultima linea
+C 0x4e8a X = 80, Y = 120
+C 0x4e8d sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4e93 texto_letra: Una letra
+C 0x4e96 X = 80, Y = 132
+C 0x4e99 sitio: H = X, L = Y, siempre en la pagina 2
+C 0x4e9f texto_letra: Una letra
+C 0x4edd 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x4ee2 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x4ee8 0xCD30 primera fila que se pinta
+C 0x4eed 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4ef0 pinta_mapa: Casillas del campo desde la fila CD30 y la columna CD31, CD1E columnas
+C 0x4ef6 0xCD30 primera fila que se pinta
+C 0x4efb 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4efe pinta_mapa: Casillas del campo desde la fila CD30 y la columna CD31, CD1E columnas
+C 0x4f04 0xCD30 primera fila que se pinta
+C 0x4f09 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4f0c pinta_mapa: Casillas del campo desde la fila CD30 y la columna CD31, CD1E columnas
+C 0x4f12 0xCD30 primera fila que se pinta
+C 0x4f17 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4f1a pinta_mapa: Casillas del campo desde la fila CD30 y la columna CD31, CD1E columnas
+C 0x4f1d 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x4f22 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x4f28 0xCD00 orden del VDP: X de origen
+C 0x4f30 0xCD30 primera fila que se pinta
+C 0x4f33 0xCD2E fila del mapa
+C 0x4f36 x2
+C 0x4f37 x4
+C 0x4f38 x8
+C 0x4f3b 0xCD06 orden: Y de destino
+C 0x4f40 0xCD31 primera columna que se pinta
+C 0x4f43 0xCD2F columna del mapa
+C 0x4f46 x2
+C 0x4f47 x4
+C 0x4f48 x8
+C 0x4f49 0xCD04 orden: X de destino
+C 0x4f4c 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x4f51 pinta_casilla: Copia la casilla que dice el mapa
+C 0x4f54 0xCD2F columna del mapa
+C 0x4f58 0xCD04 orden: X de destino
+C 0x4f5d 0xCD04 orden: X de destino
+C 0x4f61 pinta_mapa_casilla: Una casilla
+C 0x4f63 0xCD2E fila del mapa
+C 0x4f67 0xCD06 orden: Y de destino
+C 0x4f6c 0xCD06 orden: Y de destino
+C 0x4f70 pinta_mapa_fila: Una fila
+C 0x4f82 casilla_mapa: A = casilla del campo en la fila CD2E y la columna CD2F
+C 0x4f8d 0xCD2E fila del mapa
+C 0x4f93 pinta_casilla2: Su sitio en la hoja
+C 0x4f97 0xCD02 orden: Y de origen
+C 0x4f9b x2
+C 0x4f9c x4
+C 0x4f9d x8
+C 0x4f9e 0xCD00 orden del VDP: X de origen
+C 0x4fa1 0xCD2F columna del mapa
+C 0x4fa8 pinta_casilla3: La pagina
+C 0x4fab 0xCD07 orden: pagina de destino
+C 0x4fae vdp_orden: La de CD00
+C 0x4fb1 0xCD2E fila del mapa
+C 0x4fbb casilla_mapa1: El campo son nueve pantallas de 32 por 24
+C 0x4fbf x2
+C 0x4fc0 x4
+C 0x4fc1 x8
+C 0x4fc5 x2
+C 0x4fc8 x2
+C 0x4fc9 x4
+C 0x4fca x8
+C 0x4fce 0xCD2F columna del mapa
+C 0x4fda x2
+C 0x4fe9 0xCD20 camara: Y, fraccion
+C 0x4fed 0xCD28 camara: velocidad en Y
+C 0x4ff5 camara_x: Con V9958, tambien de lado
+C 0x4ff7 0xCD20 camara: Y, fraccion
+C 0x4ffe camara_quieta: Si cambia de sentido, tambien pinta
+C 0x5000 fila_nueva: Pone en la cola las 38 casillas de la fila que asoma
+C 0x5003 camara_x: Con V9958, tambien de lado
+C 0x5005 ¿BC = 0?
+C 0x5007 camara_x: Con V9958, tambien de lado
+C 0x5009 0xCD2C camara: ultimo sentido en Y
+C 0x500d x2
+C 0x500e camara_sentido: El sentido de ahora
+C 0x5010 fila_nueva: Pone en la cola las 38 casillas de la fila que asoma
+C 0x5013 0xCD29 camara: velocidad en Y, alto
+C 0x5016 0xCD2C camara: ultimo sentido en Y
+C 0x5019 0xCC06 0xFF: hay V9958
+C 0x501f 0xCD22 camara: X, fraccion
+C 0x5023 0xCD2A camara: velocidad en X
+C 0x502c 0xCD22 camara: X, fraccion
+C 0x5033 camara_quieta_x: Si cambia de sentido, tambien pinta
+C 0x5035 columna_nueva: Pone en la cola las 32 casillas de la columna que asoma
+C 0x5038 ¿BC = 0?
+C 0x503b 0xCD2D camara: ultimo sentido en X
+C 0x503f x2
+C 0x5040 camara_sentido_x: El sentido de ahora
+C 0x5042 columna_nueva: Pone en la cola las 32 casillas de la columna que asoma
+C 0x5045 0xCD2B camara: velocidad en X, alto
+C 0x5048 0xCD2D camara: ultimo sentido en X
+C 0x504c 0xCD27 lo que se ve: X, alto
+C 0x5050 0xCD23 camara: X
+C 0x5057 0xCD31 primera columna que se pinta
+C 0x505a 0xCD21 camara: Y
+C 0x5061 0xCD30 primera fila que se pinta
+C 0x5066 0xCD1E hoja de letras (su Y), o columnas del mapa
+C 0x506d x2
+C 0x506e x4
+C 0x5076 fila_nueva1: Por arriba o por abajo
+C 0x507e 0xCD2E fila del mapa
+C 0x5081 0xCD23 camara: X
+C 0x5088 0xCD2F columna del mapa
+C 0x508f hueco_cola: HL = hueco para una orden
+C 0x5096 +0x04 Y de destino
+C 0x5099 casilla_mapa: A = casilla del campo en la fila CD2E y la columna CD2F
+C 0x50a4 0xCD2E fila del mapa
+C 0x50aa fila_nueva3: Origen, destino y tamano
+C 0x50ae +0x01 Y de origen
+C 0x50b2 x2
+C 0x50b3 x4
+C 0x50b4 x8
+C 0x50b5 +0x00 X de origen
+C 0x50b8 0xCD2F columna del mapa
+C 0x50c2 +0x02 paginas de origen y destino
+C 0x50c5 0xCD2F columna del mapa
+C 0x50c8 x2
+C 0x50c9 x4
+C 0x50ca x8
+C 0x50cb +0x03 X de destino
+C 0x50ce +0x05 ancho
+C 0x50d2 +0x06 alto
+C 0x50d6 +0x07 orden
+C 0x50da 0xCD2F columna del mapa
+C 0x50e3 fila_nueva2: Una orden de la cola
+C 0x50e7 x2
+C 0x50e8 x4
+C 0x50f0 columna_nueva1: Por la izquierda o por la derecha
+C 0x50fd 0xCD2F columna del mapa
+C 0x5100 0xCD21 camara: Y
+C 0x5107 0xCD2E fila del mapa
+C 0x510e hueco_cola: HL = hueco para una orden
+C 0x5115 +0x03 X de destino
+C 0x5118 casilla_mapa: A = casilla del campo en la fila CD2E y la columna CD2F
+C 0x5123 0xCD2E fila del mapa
+C 0x5129 columna_nueva3: Origen, destino y tamano
+C 0x512d +0x01 Y de origen
+C 0x5131 x2
+C 0x5132 x4
+C 0x5133 x8
+C 0x5134 +0x00 X de origen
+C 0x5137 0xCD2F columna del mapa
+C 0x5141 +0x02 paginas de origen y destino
+C 0x5144 0xCD2E fila del mapa
+C 0x5147 x2
+C 0x5148 x4
+C 0x5149 x8
+C 0x514c +0x04 Y de destino
+C 0x514f +0x05 ancho
+C 0x5153 +0x06 alto
+C 0x5157 +0x07 orden
+C 0x515b 0xCD2E fila del mapa
+C 0x5164 columna_nueva2: Una orden de la cola
+C 0x5168 0x0007 el puerto del VDP
+C 0x516f 0xCD10 cuadros
+C 0x5176 0xCD24 lo que se ve: Y
+C 0x5179 x2
+C 0x5180 R#23: desplazamiento
+C 0x5184 0xCC06 0xFF: hay V9958
+C 0x5188 int_v9958: R#26 y R#27
+C 0x5194 R#2: pagina
+C 0x5198 int_sprites: La tabla de sprites que no se esta escribiendo, y sus patrones
+C 0x519a 0xCD26 lo que se ve: X
+C 0x51a1 int_v9958_2: Los puntos sueltos, al reves
+C 0x51bc 0xCD18 que tabla de sprites se escribe
+C 0x51c1 x2
+C 0x51c2 x4
+C 0x51c3 x8
+C 0x51c8 R#5: tabla de sprites
+C 0x51cc 0xCD19 juego de patrones de sprites (R#6)
+C 0x51d9 0xCD0F banco leido en 0x8000
+C 0x51e0 int_vuelve: Un cuadro mas
+C 0x51e7 b02 s_cuadro: Un cuadro de sonido
+C 0x51ea 0xCD10 cuadros
+C 0x51f6 guarda A
+C 0x51f7 cambia de registros
+C 0x51fd 0xCD11 ultimo cuadro esperado
+C 0x5203 espera_cuadro1: Hasta que cambie
+C 0x5209 0xCD10 cuadros
+C 0x520e cola: Si el VDP esta libre, manda la primera orden de la cola
+C 0x5212 0xCD10 cuadros
+C 0x5216 espera_vaciando1: Una orden cada vez
+C 0x5218 0xCD11 ultimo cuadro esperado
+C 0x5222 0xCD32 colores de los sprites, tabla 0
+C 0x5226 0xCD18 que tabla de sprites se escribe
+C 0x522b sprites_cerca1: Prepara la VRAM
+C 0x5230 0xCD52 colores de los sprites, tabla 1
+C 0x5234 vram_escribe: Prepara la VRAM para escribir en HL
+C 0x5237 0x7D00 bateador o bola golpeada: marcas
+C 0x523e guarda A
+C 0x5240 +0x00 marcas
+C 0x5244 sprites_cerca8: La ficha siguiente
+C 0x5246 +0x02 lista de sprites (bajo)
+C 0x5249 +0x03 lista de sprites (alto)
+C 0x524e +0x05 Y
+C 0x5251 +0x09 altura
+C 0x5259 sprites_cerca4: X
+C 0x525d +0x07 X
+C 0x5265 sprites_cerca5: Y al chip
+C 0x526b sprites_cerca3: Un sprite
+C 0x526d sprites_cerca8: La ficha siguiente
+C 0x5272 0xCC06 0xFF: hay V9958
+C 0x5277 sprites_cerca6: Patron y color
+C 0x5283 +0x00 su color
+C 0x5287 +0x00 su color
+C 0x528a sprites_cerca7: El siguiente
+C 0x528e +0x00 su color
+C 0x5295 guarda A
+C 0x5297 guarda A
+C 0x5298 sprites_cerca3: Un sprite
+C 0x52a0 sprites_cerca2: Una ficha
+C 0x52a2 0x0007 el puerto del VDP
+C 0x52aa guarda A
+C 0x52ac colores_cerca6: Cambia de tabla
+C 0x52b2 0xCD32 colores de los sprites, tabla 0
+C 0x52b6 0xCD18 que tabla de sprites se escribe
+C 0x52bb colores_cerca: 16 bytes de color por sprite
+C 0x52c0 0xCD52 colores de los sprites, tabla 1
+C 0x52c5 vram_escribe: Prepara la VRAM para escribir en HL
+C 0x52cd colores_cerca2: ¿Ha cambiado?
+C 0x52d0 +0x00 su color
+C 0x52d5 colores_cerca4: Salta a los siguientes 16
+C 0x52dc colores_cerca3: Las 16 lineas, del mismo color
+C 0x52de colores_cerca5: Otro sprite
+C 0x52e1 vram_escribe: Prepara la VRAM para escribir en HL
+C 0x52e7 colores_cerca1: El siguiente
+C 0x52e9 0xCD18 que tabla de sprites se escribe
+C 0x52ee 0xCD18 que tabla de sprites se escribe
+C 0x52f1 pon_cuadro: Y con ella
+C 0x52f8 0xCD32 colores de los sprites, tabla 0
+C 0x52fc 0xCD18 que tabla de sprites se escribe
+C 0x5301 sprites_lejos1: Prepara la VRAM
+C 0x5306 0xCD52 colores de los sprites, tabla 1
+C 0x530a vram_escribe: Prepara la VRAM para escribir en HL
+C 0x530d 0x7D00 bateador o bola golpeada: marcas
+C 0x5314 guarda A
+C 0x5316 +0x00 marcas
+C 0x531a sprites_lejos13: La ficha siguiente
+C 0x531d +0x02 lista de sprites (bajo)
+C 0x5320 +0x03 lista de sprites (alto)
+C 0x5327 +0x04 Y, fraccion
+C 0x532a +0x05 Y
+C 0x532d +0x08 altura, fraccion
+C 0x5330 +0x09 altura
+C 0x533b sin acarreo
+C 0x533e sprites_lejos4: Fuera de la pantalla
+C 0x5340 sprites_lejos4: Fuera de la pantalla
+C 0x5346 sin acarreo
+C 0x5349 sprites_lejos5: ¿Y por el otro lado?
+C 0x5351 sprites_lejos3: Un sprite
+C 0x5353 sprites_lejos13: La ficha siguiente
+C 0x5355 x2
+C 0x5356 sprites_lejos4: Fuera de la pantalla
+C 0x5358 x2
+C 0x5359 sprites_lejos4: Fuera de la pantalla
+C 0x535b +0x04 Y, fraccion
+C 0x535e +0x05 Y
+C 0x5361 x2
+C 0x5362 x2
+C 0x5366 +0x09 altura
+C 0x536f sprites_lejos6: Ahora la X
+C 0x5375 +0x06 X, fraccion
+C 0x5378 +0x07 X
+C 0x537b 0xCD22 camara: X, fraccion
+C 0x537f sin acarreo
+C 0x5382 sprites_lejos8: Cuatro puntos por unidad
+C 0x5386 sprites_lejos9: Este no se pone
+C 0x5388 x2
+C 0x5389 sprites_lejos7: Fuera por un lado
+C 0x538b x2
+C 0x538c sprites_lejos7: Fuera por un lado
+C 0x5396 sprites_lejos10: Y al chip
+C 0x539d sprites_lejos3: Un sprite
+C 0x53a0 sprites_lejos13: La ficha siguiente
+C 0x53a5 0xCC06 0xFF: hay V9958
+C 0x53aa sprites_lejos11: Patron y color
+C 0x53b6 +0x00 su color
+C 0x53ba +0x00 su color
+C 0x53bd sprites_lejos12: El siguiente
+C 0x53c1 +0x00 su color
+C 0x53c8 guarda A
+C 0x53ca guarda A
+C 0x53cc sprites_lejos3: Un sprite
+C 0x53d6 sprites_lejos2: Una ficha
+C 0x53d9 0x0007 el puerto del VDP
+C 0x53e1 guarda A
+C 0x53e3 colores_lejos6: La camara de ahora es la que se ve, y cambia de tabla
+C 0x53e9 0xCD32 colores de los sprites, tabla 0
+C 0x53ed 0xCD18 que tabla de sprites se escribe
+C 0x53f2 colores_lejos: 16 bytes de color por sprite
+C 0x53f7 0xCD52 colores de los sprites, tabla 1
+C 0x53fc vram_escribe: Prepara la VRAM para escribir en HL
+C 0x5404 colores_lejos2: ¿Ha cambiado?
+C 0x5407 +0x00 su color
+C 0x540c colores_lejos4: Salta a los siguientes 16
+C 0x5413 colores_lejos3: Las 16 lineas
+C 0x5415 colores_lejos5: Otro sprite
+C 0x5418 vram_escribe: Prepara la VRAM para escribir en HL
+C 0x541e colores_lejos1: El siguiente
+C 0x5420 0xCD20 camara: Y, fraccion
+C 0x5423 0xCD24 lo que se ve: Y
+C 0x5426 0xCD22 camara: X, fraccion
+C 0x5429 0xCD26 lo que se ve: X
+C 0x542c 0xCD18 que tabla de sprites se escribe
+C 0x5431 0xCD18 que tabla de sprites se escribe
+C 0x5436 0x0007 el puerto del VDP
+C 0x5445 S#0
+C 0x5449 R#15
+C 0x5455 modo_pantalla1: Con su lista de registros
+C 0x5458 0xCC06 0xFF: hay V9958
+C 0x545f modo_registros: Valor y registro, hasta 0xFF
+C 0x5466 modo_pantalla2: Las copias de la BIOS, los colores a cero y las tablas de sprites vaci
+C 0x546c modo_registros: Valor y registro, hasta 0xFF
+C 0x5470 0xF3DF copia de R#0
+C 0x5475 0xF3E0 copia de R#1
+C 0x5478 0xFFE7 copia de R#8
+C 0x547f 0xFFE7 copia de R#8
+C 0x5484 R#8: sprites si o no
+C 0x548f 0xFFE8 copia de R#9
+C 0x549c R#16: color de la paleta
+C 0x54a6 borra_todo: Los 128 KB de la VRAM a cero
+C 0x54a9 borra_sprites: Vacia las dos tablas de sprites
+C 0x54d9 0x0007 el puerto del VDP
+C 0x54de 0xF3E0 copia de R#1
+C 0x54e3 0xF3E0 copia de R#1
+C 0x54e8 R#1
+C 0x54ef 0x0007 el puerto del VDP
+C 0x54f4 0xF3E0 copia de R#1
+C 0x54f9 0xF3E0 copia de R#1
+C 0x54fe R#1
+C 0x5505 0x0007 el puerto del VDP
+C 0x550a 0xF3E0 copia de R#1
+C 0x550f 0xF3E0 copia de R#1
+C 0x5514 R#1
+C 0x551c R#16: color de la paleta
+C 0x5529 0x0007 el puerto del VDP
+C 0x552e 0xF3E0 copia de R#1
+C 0x5533 0xF3E0 copia de R#1
+C 0x5538 R#1
+C 0x553f 0x0007 el puerto del VDP
+C 0x5544 0xFFE8 copia de R#9
+C 0x5549 0xFFE8 copia de R#9
+C 0x5555 0x0007 el puerto del VDP
+C 0x555a 0xFFE8 copia de R#9
+C 0x555f 0xFFE8 copia de R#9
+C 0x556b 0x0007 el puerto del VDP
+C 0x5578 R#14
+C 0x5589 la paleta
+C 0x558c pon_paleta: Los 16 colores de HL
+C 0x5590 0x0007 el puerto del VDP
+C 0x5599 R#16: color de la paleta
+C 0x55a1 x2
+C 0x55a2 x4
+C 0x55b2 0xCC29 lanzador: equipo
+C 0x55b5 x2
+C 0x55b6 x4
+C 0x55c9 0x0007 el puerto del VDP
+C 0x55d2 R#16: color de la paleta
+C 0x55d7 azar: Numero al azar
+C 0x55de azar: Numero al azar
+C 0x55e8 0x0007 el puerto del VDP
+C 0x55f0 R#16: color de la paleta
+C 0x5611 vdp_orden_hl: La de HL
+C 0x5626 vdp_orden_hl: La de HL
+C 0x5638 la orden, en 0x5653
+C 0x563b vdp_orden_hl: La de HL
+C 0x563e 0xCD32 colores de los sprites, tabla 0
+C 0x5641 0xCD33 colores, el segundo
+C 0x564c 0xCD18 que tabla de sprites se escribe
+C 0x564f 0xCD19 juego de patrones de sprites (R#6)
+C 0x5662 0xCD00 orden del VDP: X de origen
+C 0x5665 vdp_libre: Espera a que acabe la anterior
+C 0x5669 R#32: primer registro de la orden
+C 0x566d R#17: seguidos
+C 0x567b 0x0007 el puerto del VDP
+C 0x5681 S#2
+C 0x5685 R#15
+C 0x5689 el estado
+C 0x568b S#0
+C 0x568f R#15
+C 0x5695 vdp_libre1: S#2, bit 0
+C 0x5698 0xCD1D ordenes del VDP en cola
+C 0x569d 0xCD1C la primera orden de la cola
+C 0x56a2 x2
+C 0x56a3 x4
+C 0x56a4 x8
+C 0x56a9 0x0007 el puerto del VDP
+C 0x56af S#2
+C 0x56b3 R#15
+C 0x56b7 el estado
+C 0x56b9 S#0
+C 0x56bd R#15
+C 0x56c5 R#32: primer registro de la orden
+C 0x56c9 R#17: seguidos
+C 0x56d3 R#32: X de origen
+C 0x56dc R#33: su bit alto
+C 0x56e1 R#34: Y de origen
+C 0x56ea R#35: la pagina de origen
+C 0x56ef R#36: X de destino
+C 0x56f3 R#37: su bit alto
+C 0x56f5 R#38: Y de destino
+C 0x56f7 R#39: la pagina de destino
+C 0x56fb 0xCD1C la primera orden de la cola
+C 0x5707 0xCD1D ordenes del VDP en cola
+C 0x570c hueco_cola1: El siguiente al ultimo
+C 0x570e cola: Si el VDP esta libre, manda la primera orden de la cola
+C 0x5711 hueco_cola: HL = hueco para una orden
+C 0x5714 0xCD1C la primera orden de la cola
+C 0x571b x2
+C 0x571c x4
+C 0x571d x8
+C 0x571e 0xD000 la cola del VDP (256 ordenes de 8 bytes)
+C 0x5723 0xCD14 mando 1: ahora y antes
+C 0x5726 0xCD17 mando 2, antes
+C 0x572b 0xCD16 mando 2: ahora y antes
+C 0x5731 0xCD14 mando 1: ahora y antes
+C 0x5736 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x573b mando_lanza2: El 2
+C 0x573d 0xCD14 mando 1: ahora y antes
+C 0x5742 0xCD16 mando 2: ahora y antes
+C 0x5747 0xCD14 mando 1: ahora y antes
+C 0x574a 0xCD15 mando 1, antes
+C 0x574d 0xCD16 mando 2: ahora y antes
+C 0x5750 0xCD17 mando 2, antes
+C 0x5753 0xCD12 fila 7 del teclado: ahora y antes
+C 0x5756 0xCD13 fila 7, antes
+C 0x5759 lee_joysticks: Los dos puertos, con el PSG
+C 0x575c lee_teclas: Suma el teclado
+C 0x5761 RDPSG
+C 0x576b WRTPSG
+C 0x5770 RDPSG
+C 0x5779 WRTPSG
+C 0x577e RDPSG
+C 0x5782 0xCD14 mando 1: ahora y antes
+C 0x578b WRTPSG
+C 0x5790 RDPSG
+C 0x5794 0xCD16 mando 2: ahora y antes
+C 0x579a SNSMAT
+C 0x57a0 x2
+C 0x57a5 x2
+C 0x57a8 x2
+C 0x57ab x2
+C 0x57ac lee_teclas1: El espacio, el boton 1
+C 0x57b6 SNSMAT
+C 0x57be 0xCD14 mando 1: ahora y antes
+C 0x57c2 0xCD14 mando 1: ahora y antes
+C 0x57c7 SNSMAT
+C 0x57cf lee_teclas2: Fila 5
+C 0x57d5 SNSMAT
+C 0x57d9 tiempo
+C 0x57db lee_teclas3: W, arriba
+C 0x57e1 lee_teclas4: Z, abajo
+C 0x57ed SNSMAT
+C 0x57f9 0xCD16 mando 2: ahora y antes
+C 0x57fd 0xCD16 mando 2: ahora y antes
+C 0x5806 0xCD12 fila 7 del teclado: ahora y antes
+C 0x580a 0xCD0F banco leido en 0x8000
+C 0x5816 x4
+C 0x5817 x8
+C 0x5818 x16
+C 0x5819 x2
+C 0x581b 0x8000 el banco leido del disco
+C 0x5821 b01 c_lee: Lee sectores
+C 0x5824 lee_banco1: Si falla, lo intenta otra vez, sin fin
+C 0x5827 0xCD0F banco leido en 0x8000
+C 0x582b 0xCD1F semilla del azar
+C 0x582f x2
+C 0x5830 x4
+C 0x5833 0xCD1F semilla del azar
+C 0x5837 banco 0x02
+C 0x5839 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x583c b02 s_empieza: Busca los chips y calla
+C 0x5840 banco_sonido: Los bancos 2 y 3 llevan el motor
+C 0x5844 b02 s_toca: A = sonido
+C 0x5847 banco_sonido: Los bancos 2 y 3 llevan el motor
+C 0x584a b02 s_calla: Para todas las voces
+C 0x584d banco_sonido: Los bancos 2 y 3 llevan el motor
+C 0x5850 b02 s_pausa: Pausa
+C 0x5853 banco_sonido: Los bancos 2 y 3 llevan el motor
+C 0x5856 b02 s_sigue: Sigue
+C 0x5859 0xCD0F banco leido en 0x8000
+C 0x5861 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x5866 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x5869 banco 0x05
+C 0x586b lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x586e 0x8000 el banco leido del disco
+C 0x5873 sube_8000: A x 256 bytes desde 8000 a la VRAM HL
+C 0x5876 0xCC11 campo que hay en la VRAM
+C 0x587a 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x587f 0xCC11 campo que hay en la VRAM
+C 0x5884 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x588c sube_8000: A x 256 bytes desde 8000 a la VRAM HL
+C 0x588f banco 0x05
+C 0x5891 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x5899 sube_a000: Y desde A000
+C 0x589c banco 0x08
+C 0x589e lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x58a6 sube_8000: A x 256 bytes desde 8000 a la VRAM HL
+C 0x58a9 banco 0x08
+C 0x58ab lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x58b3 sube_a000: Y desde A000
+C 0x58b6 banco 0x09
+C 0x58b8 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x58bb 0xD000 la cola del VDP (256 ordenes de 8 bytes)
+C 0x58c0 sube_8000: A x 256 bytes desde 8000 a la VRAM HL
+C 0x58c3 0xCC12 bateador que hay en la VRAM
+C 0x58c7 0xCC1A bateador: bit 0 zurdo, bit 1 los dos lados, bit 2 uniforme
+C 0x58ce 0xCC12 bateador que hay en la VRAM
+C 0x58d7 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x58da 0xCC1A bateador: bit 0 zurdo, bit 1 los dos lados, bit 2 uniforme
+C 0x58df 0x8000 el banco leido del disco
+C 0x58e2 sube_bateador1: Siete juegos de patrones, cada 0x800
+C 0x58e4 0xA000 el banco leido, segunda mitad
+C 0x58e7 cambia de registros
+C 0x58eb cambia de registros
+C 0x58ee cambia de registros
+C 0x58ef vram_escribe: Prepara la VRAM para escribir en HL
+C 0x58f6 cambia de registros
+C 0x58f7 0x0007 el puerto del VDP
+C 0x5906 sube_bateador2: 1 KB cada uno
+C 0x5909 0xCC13 lanzador que hay en la VRAM
+C 0x590d 0xCC2A lanzador: bit 0 zurdo, bit 1 de lado
+C 0x5912 0xCC13 lanzador que hay en la VRAM
+C 0x5915 banco 0x0A
+C 0x5917 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x591d 0xCC2A lanzador: bit 0 zurdo, bit 1 de lado
+C 0x5924 sube_8000: A x 256 bytes desde 8000 a la VRAM HL
+C 0x5927 sube_a000: Y desde A000
+C 0x592a banco 0x0E
+C 0x592c lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x5935 vram_escribe: Prepara la VRAM para escribir en HL
+C 0x5938 0xA000 el banco leido, segunda mitad
+C 0x594b sube_cerca1: Uno
+C 0x594e banco 0x0E
+C 0x5950 lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x5953 VRAM 0xBC00
+C 0x5956 20 x 256 bytes
+C 0x5958 sube_8000: A x 256 bytes desde 8000 a la VRAM HL
+C 0x595b banco 0x0F
+C 0x595d lee_banco: Deja en 0x8000 los 32 sectores del banco A
+C 0x5965 sube_8000: A x 256 bytes desde 8000 a la VRAM HL
+C 0x5968 vram_escribe: Prepara la VRAM para escribir en HL
+C 0x596b 0x8000 el banco leido del disco
+C 0x596e sube_paginas: Paginas de 256
+C 0x5970 vram_escribe: Prepara la VRAM para escribir en HL
+C 0x5973 0xA000 el banco leido, segunda mitad
+C 0x5976 sube_paginas: Paginas de 256
+C 0x597d sube_pagina: Una
+C 0x5983 vdp_orden_hl: La de HL
+C 0x5998 vdp_orden_hl: La de HL
+C 0x59aa +0x01 postura o figura
+C 0x59b1 +0x1F figura que tiene
+C 0x59b7 0xCD00 orden del VDP: X de origen
+C 0x59bf +0x1F figura que tiene
+C 0x59c6 0xCD00 orden del VDP: X de origen
+C 0x59cf 0xCD02 orden: Y de origen
+C 0x59d2 +0x1E patron de sprite donde va
+C 0x59d8 x2
+C 0x59d9 x4
+C 0x59da x8
+C 0x59db x16
+C 0x59dc 0xCD04 orden: X de destino
+C 0x59e2 la cifra alta
+C 0x59e8 0xCD06 orden: Y de destino
+C 0x59eb vdp_orden: La de CD00
+C 0x59fd 0x7D00 bateador o bola golpeada: marcas
+C 0x5a13 cola: Si el VDP esta libre, manda la primera orden de la cola
+C 0x5a21 actor_cerca: Una
+C 0x5a34 0x7D00 bateador o bola golpeada: marcas
+C 0x5a4a cola: Si el VDP esta libre, manda la primera orden de la cola
+C 0x5a58 actor_lejos: Una
+C 0x5a85 +0x04 Y, fraccion
+C 0x5a88 +0x0A velocidad en Y, fraccion
+C 0x5a8b +0x04 Y, fraccion
+C 0x5a8e +0x05 Y
+C 0x5a91 +0x0B velocidad en Y
+C 0x5a94 +0x05 Y
+C 0x5a97 +0x06 X, fraccion
+C 0x5a9a +0x0C velocidad en X, fraccion
+C 0x5a9d +0x06 X, fraccion
+C 0x5aa0 +0x07 X
+C 0x5aa3 +0x0D velocidad en X
+C 0x5aa6 +0x07 X
+C 0x5aa9 +0x08 altura, fraccion
+C 0x5aac +0x0E velocidad hacia arriba, fraccion
+C 0x5aaf +0x08 altura, fraccion
+C 0x5ab2 +0x09 altura
+C 0x5ab5 +0x0F velocidad hacia arriba
+C 0x5ab8 +0x09 altura
+C 0x5abc 0xCC0C bateador: cual (0 a 29)
+C 0x5ac1 x2
+C 0x5ac2 x4
+C 0x5ac3 x8
+C 0x5ac4 x16
+C 0x5ac9 0xCC14 bateador: nombre (5 letras)
+C 0x5ad2 0xCC0D lanzador: cual (0 a 29)
+C 0x5ad7 x2
+C 0x5ad8 x4
+C 0x5ad9 x8
+C 0x5ada x16
+C 0x5adf 0xCC24 lanzador: nombre (5 letras)
+C 0x5ae8 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5af0 0x7DC0 bola lanzada: marcas
+C 0x5af4 +0x09 altura
+C 0x5afb +0x05 Y
+C 0x5b00 +0x05 Y
+C 0x5b06 +0x05 Y
+C 0x5b0b +0x07 X
+C 0x5b10 +0x07 X
+C 0x5b16 +0x07 X
+C 0x5b21 ¿recoge el bate?
+C 0x5b26 0x7DC0 bola lanzada: marcas
+C 0x5b2a +0x09 altura
+C 0x5b31 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5b40 x2
+C 0x5b45 +0x11 cuenta
+C 0x5b54 +0x05 Y
+C 0x5b5a +0x05 Y
+C 0x5b5f +0x07 X
+C 0x5b66 da_a_la_bola2: Zurdo
+C 0x5b6a da_a_la_bola3: 31 puntos de largo
+C 0x5b6e +0x07 X
+C 0x5b75 +0x07 X
+C 0x5b7a +0x07 X
+C 0x5b7e 0xCC21 golpe: parte del bate
+C 0x5b82 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5b86 da_a_la_bola4: Le ha dado
+C 0x5b8b 0xCC20 golpe: lo pronto que ha sido
+C 0x5b99 +0x05 Y
+C 0x5b9e buena_o_falta2: Donde ha botado
+C 0x5ba2 buena_o_falta3: Entre las dos lineas
+C 0x5ba4 es_falta: Falta
+C 0x5ba6 ¿es buena?
+C 0x5bab ¿ha botado?
+C 0x5bb2 +0x05 Y
+C 0x5bb5 x2
+C 0x5bb7 +0x07 X
+C 0x5bbc buena_o_falta4: Lejos del centro
+C 0x5bc0 +0x07 X
+C 0x5bc6 es_falta: Falta
+C 0x5bc8 es buena
+C 0x5bcd es falta
+C 0x5bd1 ¿ha botado?
+C 0x5bd8 suena: A = sonido
+C 0x5bdb +0x05 Y
+C 0x5be0 0xCD2E fila del mapa
+C 0x5be3 +0x07 X
+C 0x5be8 0xCD2F columna del mapa
+C 0x5bf2 0xCD2E fila del mapa
+C 0x5bfa 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x5c0d x2
+C 0x5c0f valla_bit: El bit de esa casilla
+C 0x5c13 0xCC03 estadio: 0 Dome, 1 Aozora
+C 0x5c17 0xCD2E fila del mapa
+C 0x5cac ¿ha pasado por la zona?
+C 0x5cb1 +0x05 Y
+C 0x5cba +0x07 X
+C 0x5cc3 ha pasado por la zona
+C 0x5cc8 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x5ccd mando1: El del primero
+C 0x5cd2 mando1: El del primero
+C 0x5cd5 0x7DC0 bola lanzada: marcas
+C 0x5ce2 ordenador_suelta: Fuera
+C 0x5ce4 +0x05 Y
+C 0x5ce9 ordenador_suelta: Fuera
+C 0x5ced ordenador_batea: Se coloca siguiendo la bola
+C 0x5cef +0x07 X
+C 0x5cf4 ordenador_batea: Se coloca siguiendo la bola
+C 0x5cf8 ordenador_batea: Se coloca siguiendo la bola
+C 0x5cfa azar: Numero al azar
+C 0x5cff ordenador_batea: Se coloca siguiendo la bola
+C 0x5d05 +0x07 X
+C 0x5d0a +0x07 X
+C 0x5d0d ordenador_batea2: Con el boton
+C 0x5d11 ordenador_batea2: Con el boton
+C 0x5d15 +0x10 lo que se pulsa
+C 0x5d1d +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5d2a 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x5d2f mando_lanza: El de quien lanza
+C 0x5d34 mando_lanza: El de quien lanza
+C 0x5d3b ordenador_hecho: Repite lo que eligio
+C 0x5d3d ¿ya se coloca?
+C 0x5d41 ordenador_anda: Cuando acaba, lanza
+C 0x5d46 ordenador_coloca: Se mueve a un lado un rato, al azar
+C 0x5d4d ya se coloca
+C 0x5d51 azar: Numero al azar
+C 0x5d57 ordenador_coloca2: El lado
+C 0x5d5b +0x1A ordenador: hacia donde anda
+C 0x5d64 +0x1B ordenador: cuadros
+C 0x5d67 +0x1B ordenador: cuadros
+C 0x5d6a ordenador_lanza: Elige bola
+C 0x5d6c +0x1A ordenador: hacia donde anda
+C 0x5d73 ya ha elegido
+C 0x5d77 azar: Numero al azar
+C 0x5d7a la cifra alta
+C 0x5d83 ordenador_lanza2: Y hacia que lado
+C 0x5d8a ordenador_lanza3: Con el boton
+C 0x5d99 +0x10 lo que se pulsa
+C 0x5d9f 0xCC01 modo: 0 batear, 1 lanzar, 2 dos jugadores, 3 demostracion
+C 0x5da4 mando_lanza: El de quien lanza
+C 0x5da9 mando_lanza: El de quien lanza
+C 0x5dac +0x05 Y
+C 0x5db1 mando_bola2: Y luego hacia el otro
+C 0x5dbb +0x10 lo que se pulsa
+C 0x5dc3 mando_bola3: O a ninguno
+C 0x5dc9 bateador_ini: La primera vez
+C 0x5dcc bateador_mueve: Mueve el bate y mira si da
+C 0x5dcf ¿preparado?
+C 0x5dd4 preparado
+C 0x5dd8 se ve
+C 0x5ddc 0xCC1A bateador: bit 0 zurdo, bit 1 los dos lados, bit 2 uniforme
+C 0x5de1 bateador_ini1: Derecho
+C 0x5de3 0xCC2A lanzador: bit 0 zurdo, bit 1 de lado
+C 0x5de9 bateador_ini2: Zurdo
+C 0x5def +0x14 tope izquierdo
+C 0x5df3 +0x15 tope derecho
+C 0x5df7 0xCC1A bateador: bit 0 zurdo, bit 1 los dos lados, bit 2 uniforme
+C 0x5dfc x2
+C 0x5dfd x4
+C 0x5dfe bateador_ini3: La postura, y preparado
+C 0x5e00 +0x07 X
+C 0x5e04 +0x14 tope izquierdo
+C 0x5e08 +0x15 tope derecho
+C 0x5e0c 0xCC1A bateador: bit 0 zurdo, bit 1 los dos lados, bit 2 uniforme
+C 0x5e11 x2
+C 0x5e12 x4
+C 0x5e15 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5e19 0xCD19 juego de patrones de sprites (R#6)
+C 0x5e1c +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5e1f x2
+C 0x5e28 +0x02 lista de sprites (bajo)
+C 0x5e2d +0x03 lista de sprites (alto)
+C 0x5e30 +0x05 Y
+C 0x5e34 +0x11 cuenta
+C 0x5e39 ¿le ha dado la bola?
+C 0x5e40 ¿recoge el bate?
+C 0x5e46 ¿cambia de dibujo?
+C 0x5e4a bateador_vuelve: Recoge el bate, postura a postura
+C 0x5e4c ya no: cambia de dibujo
+C 0x5e50 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5e55 0xCD19 juego de patrones de sprites (R#6)
+C 0x5e5a ya no: recoge el bate
+C 0x5e5e 0x7DC0 bola lanzada: marcas
+C 0x5e62 +0x00 marcas
+C 0x5e66 bateador_espera: Listo para otra vez
+C 0x5e68 ya no: ha movido el bate
+C 0x5e6c +0x11 cuenta
+C 0x5e70 bateador_anda: Arriba y abajo
+C 0x5e73 +0x11 cuenta
+C 0x5e76 bateador_anda: Arriba y abajo
+C 0x5e79 cambia de dibujo
+C 0x5e81 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5e84 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5e87 x2
+C 0x5e90 +0x02 lista de sprites (bajo)
+C 0x5e95 +0x03 lista de sprites (alto)
+C 0x5e98 bateador_anda: Arriba y abajo
+C 0x5e9a mando_batea: L = lo que hace quien batea
+C 0x5e9d +0x10 lo que se pulsa
+C 0x5ea0 ¿boton 1?
+C 0x5ea2 bateador_patrones: Cambia de patrones
+C 0x5ea4 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5eae bateador_patrones: Cambia de patrones
+C 0x5eb0 recoge el bate
+C 0x5eb4 +0x11 cuenta
+C 0x5eb8 ¿cambia de dibujo?
+C 0x5ebc bateador_avanza: Tres cuadros por postura
+C 0x5ebe ya no: cambia de dibujo
+C 0x5ec2 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5ec7 0xCD19 juego de patrones de sprites (R#6)
+C 0x5ecc bateador_avanza: Tres cuadros por postura
+C 0x5ed2 ¿boton 1?
+C 0x5ed6 bateador_anda: Arriba y abajo
+C 0x5ed8 +0x11 cuenta
+C 0x5edb bateador_anda: Arriba y abajo
+C 0x5edd cambia de dibujo
+C 0x5ee1 +0x11 cuenta
+C 0x5ee5 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5eec bateador_anda: Arriba y abajo
+C 0x5eee +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5ef1 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5ef4 x2
+C 0x5efd +0x02 lista de sprites (bajo)
+C 0x5f02 +0x03 lista de sprites (alto)
+C 0x5f05 ¿arriba?
+C 0x5f09 bateador_anda2: Abajo
+C 0x5f0b +0x05 Y
+C 0x5f10 bateador_lado: A los lados, entre sus topes
+C 0x5f12 +0x04 Y, fraccion
+C 0x5f17 +0x04 Y, fraccion
+C 0x5f1a bateador_lado: A los lados, entre sus topes
+C 0x5f1c +0x05 Y
+C 0x5f1f bateador_lado: A los lados, entre sus topes
+C 0x5f21 ¿abajo?
+C 0x5f25 bateador_lado: A los lados, entre sus topes
+C 0x5f27 +0x05 Y
+C 0x5f2a ¿por debajo de la pantalla?
+C 0x5f2c bateador_lado: A los lados, entre sus topes
+C 0x5f2e +0x04 Y, fraccion
+C 0x5f33 +0x04 Y, fraccion
+C 0x5f36 bateador_lado: A los lados, entre sus topes
+C 0x5f38 +0x05 Y
+C 0x5f3b ¿izquierda?
+C 0x5f3f bateador_lado2: A la derecha
+C 0x5f41 +0x07 X
+C 0x5f44 +0x14 tope izquierdo
+C 0x5f47 bateador_choca: ¿Le da la bola?
+C 0x5f49 +0x06 X, fraccion
+C 0x5f4e +0x06 X, fraccion
+C 0x5f51 bateador_choca: ¿Le da la bola?
+C 0x5f53 +0x07 X
+C 0x5f56 bateador_choca: ¿Le da la bola?
+C 0x5f58 ¿derecha?
+C 0x5f5c bateador_choca: ¿Le da la bola?
+C 0x5f5e +0x07 X
+C 0x5f61 +0x15 tope derecho
+C 0x5f64 bateador_choca: ¿Le da la bola?
+C 0x5f66 +0x06 X, fraccion
+C 0x5f6b +0x06 X, fraccion
+C 0x5f6e bateador_choca: ¿Le da la bola?
+C 0x5f70 +0x07 X
+C 0x5f73 pelotazo: Con acarreo, la bola le ha dado al bateador
+C 0x5f76 bateador_da: ¿Da a la bola?
+C 0x5f78 le ha dado la bola
+C 0x5f7c +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5f83 +0x01 postura; bit 3, zurdo; bit 4, el otro dibujo
+C 0x5f86 x2
+C 0x5f8f +0x02 lista de sprites (bajo)
+C 0x5f94 +0x03 lista de sprites (alto)
+C 0x5f98 da_a_la_bola: Con acarreo, el bate le ha dado
+C 0x5f9c 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x5fa1 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x5fa6 suena: A = sonido
+C 0x5fab 0xCD19 juego de patrones de sprites (R#6)
+C 0x5fae 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x5fb3 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x5fb8 0xCC04 que ha pasado; en la vista de cerca, el rotulo
+C 0x5fbd suena: A = sonido
+C 0x653d lanzador_ini: Preparado
+C 0x6540 lanzador_mueve: Se coloca y lanza con el boton
+C 0x6543 lanzador_pinta: Si ha cambiado, tres ordenes para la cola
+C 0x6546 ¿preparado?
+C 0x654b preparado
+C 0x654f ya no: ordenador: se coloca
+C 0x6553 ya no: ordenador: ha elegido
+C 0x6557 +0x01 postura o figura
+C 0x655b +0x02 postura que quiere
+C 0x655f +0x03 postura pintada
+C 0x6567 ¿lanzando?
+C 0x656b ya no: lanzando
+C 0x6574 +0x0D X pintada
+C 0x6579 ¿lanzando?
+C 0x657d lanzador_lanza: Las posturas, una tras otra
+C 0x657f mando_lanzador: L = lo que hace quien lanza
+C 0x6582 ¿boton 1?
+C 0x6584 lanzador_lado: A la izquierda
+C 0x6588 lanzador_lado: A la izquierda
+C 0x658a lanzando
+C 0x6595 lanzador_lanza: Las posturas, una tras otra
+C 0x6597 +0x07 X
+C 0x659a ¿izquierda?
+C 0x659c lanzador_lado2: A la derecha
+C 0x65a1 +0x07 X
+C 0x65a5 ¿derecha?
+C 0x65ab +0x07 X
+C 0x65af +0x11 cuenta
+C 0x65b3 +0x11 cuenta
+C 0x65b7 +0x01 postura o figura
+C 0x65bc lanzador_espera: Hasta que la bola llega
+C 0x65c0 lanzador_postura: La postura siguiente
+C 0x65c2 0x7DC0 bola lanzada: marcas
+C 0x65c6 +0x00 marcas
+C 0x65ca +0x01 postura o figura
+C 0x65d2 x2
+C 0x65d3 x4
+C 0x65d4 +0x01 postura o figura
+C 0x65df +0x02 postura que quiere
+C 0x65e3 0x7DC0 bola lanzada: marcas
+C 0x65e7 +0x00 marcas
+C 0x65ec ya no: preparado
+C 0x65f3 +0x02 postura que quiere
+C 0x65f6 +0x03 postura pintada
+C 0x65f9 lanzador_pinta1: ¿Se ha movido?
+C 0x65fb +0x03 postura pintada
+C 0x65ff +0x07 X
+C 0x6604 +0x0D X pintada
+C 0x6607 lanzador_pinta2: Nada que pintar
+C 0x6609 +0x0D X pintada
+C 0x660f hueco_cola: HL = hueco para una orden
+C 0x662d 0xCD1D ordenes del VDP en cola
+C 0x6631 hueco_cola: HL = hueco para una orden
+C 0x6638 x2
+C 0x6639 x4
+C 0x663a x8
+C 0x663b x16
+C 0x663c x2
+C 0x6642 x2
+C 0x6643 x4
+C 0x6659 0xCD1D ordenes del VDP en cola
+C 0x665d hueco_cola: HL = hueco para una orden
+C 0x6669 +0x0D X pintada
+C 0x6679 0xCD1D ordenes del VDP en cola
+C 0x668e receptor_ini: Quieto detras de la base
+C 0x6691 receptor_nada: No hace nada mas
+C 0x6694 azar: Numero al azar
+C 0x6697 ¿preparado?
+C 0x669c preparado
+C 0x66a0 se ve
+C 0x66a7 +0x02 lista de sprites (bajo)
+C 0x66aa +0x03 lista de sprites (alto)
+C 0x66ad +0x05 Y
+C 0x66b1 +0x07 X
+C 0x66c8 defensa_lanzador_ini: Su sitio
+C 0x66cb corre: Los defensores andan todos a la vez con el mando de quien lanza, y no 
+C 0x66ce figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x66d1 ¿preparado?
+C 0x66d6 preparado
+C 0x66da se ve
+C 0x66de +0x01 postura o figura
+C 0x66e2 +0x1E patron de sprite donde va
+C 0x66e6 +0x1F figura que tiene
+C 0x66ed +0x02 lista de sprites (bajo)
+C 0x66f0 +0x03 lista de sprites (alto)
+C 0x66f3 +0x04 Y, fraccion
+C 0x66f7 +0x05 Y
+C 0x66fb +0x06 X, fraccion
+C 0x66ff +0x07 X
+C 0x6703 +0x11 cuenta
+C 0x6708 mando_lanza: El de quien lanza
+C 0x670d +0x10 lo que se pulsa
+C 0x6712 x4
+C 0x671b +0x0A velocidad en Y, fraccion
+C 0x6720 +0x0B velocidad en Y
+C 0x6725 +0x0C velocidad en X, fraccion
+C 0x672a +0x0D velocidad en X
+C 0x6730 +0x18 Y de antes, fraccion
+C 0x6733 +0x05 Y
+C 0x6736 +0x19 Y de antes
+C 0x6739 +0x06 X, fraccion
+C 0x673c +0x1A X de antes, fraccion
+C 0x673f +0x07 X
+C 0x6742 +0x1B X de antes
+C 0x6745 mueve: Suma a Y, X y altura sus velocidades
+C 0x6748 valla: A = altura de lo que hay bajo el actor IX
+C 0x674c corre_paso: Dos figuras por direccion, y cambia cada ocho cuadros
+C 0x674e +0x18 Y de antes, fraccion
+C 0x6751 +0x04 Y, fraccion
+C 0x6754 +0x19 Y de antes
+C 0x6757 +0x05 Y
+C 0x675a +0x1A X de antes, fraccion
+C 0x675d +0x06 X, fraccion
+C 0x6760 +0x1B X de antes
+C 0x6763 +0x07 X
+C 0x6766 +0x10 lo que se pulsa
+C 0x6769 x2
+C 0x676b +0x11 cuenta
+C 0x676e +0x11 cuenta
+C 0x677f +0x01 postura o figura
+C 0x67ec defensa_receptor_ini: Su sitio
+C 0x67ef corre2: Igual que `corre`, con las figuras del receptor
+C 0x67f2 figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x67f5 ¿preparado?
+C 0x67fa preparado
+C 0x67fe se ve
+C 0x6802 +0x01 postura o figura
+C 0x6806 +0x1E patron de sprite donde va
+C 0x680a +0x1F figura que tiene
+C 0x6811 +0x02 lista de sprites (bajo)
+C 0x6814 +0x03 lista de sprites (alto)
+C 0x6817 +0x04 Y, fraccion
+C 0x681b +0x05 Y
+C 0x681f +0x06 X, fraccion
+C 0x6823 +0x07 X
+C 0x6827 +0x11 cuenta
+C 0x682c mando_lanza: El de quien lanza
+C 0x6831 +0x10 lo que se pulsa
+C 0x6835 x2
+C 0x6836 x4
+C 0x683f +0x0A velocidad en Y, fraccion
+C 0x6844 +0x0B velocidad en Y
+C 0x6849 +0x0C velocidad en X, fraccion
+C 0x684e +0x0D velocidad en X
+C 0x6854 +0x18 Y de antes, fraccion
+C 0x6857 +0x05 Y
+C 0x685a +0x19 Y de antes
+C 0x685d +0x06 X, fraccion
+C 0x6860 +0x1A X de antes, fraccion
+C 0x6863 +0x07 X
+C 0x6866 +0x1B X de antes
+C 0x6869 mueve: Suma a Y, X y altura sus velocidades
+C 0x686c valla: A = altura de lo que hay bajo el actor IX
+C 0x6870 corre2_paso: Sus dos figuras
+C 0x6872 +0x18 Y de antes, fraccion
+C 0x6875 +0x04 Y, fraccion
+C 0x6878 +0x19 Y de antes
+C 0x687b +0x05 Y
+C 0x687e +0x1A X de antes, fraccion
+C 0x6881 +0x06 X, fraccion
+C 0x6884 +0x1B X de antes
+C 0x6887 +0x07 X
+C 0x688a +0x10 lo que se pulsa
+C 0x688d x2
+C 0x688f +0x11 cuenta
+C 0x6892 +0x11 cuenta
+C 0x68a3 +0x01 postura o figura
+C 0x68d0 defensa_primera_ini: Su sitio
+C 0x68d3 corre: Los defensores andan todos a la vez con el mando de quien lanza, y no 
+C 0x68d6 figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x68d9 ¿preparado?
+C 0x68de preparado
+C 0x68e2 se ve
+C 0x68e6 +0x01 postura o figura
+C 0x68ea +0x1E patron de sprite donde va
+C 0x68ee +0x1F figura que tiene
+C 0x68f5 +0x02 lista de sprites (bajo)
+C 0x68f8 +0x03 lista de sprites (alto)
+C 0x68fb +0x04 Y, fraccion
+C 0x68ff +0x05 Y
+C 0x6903 +0x06 X, fraccion
+C 0x6907 +0x07 X
+C 0x690b +0x11 cuenta
+C 0x6919 defensa_segunda_ini: Su sitio
+C 0x691c corre: Los defensores andan todos a la vez con el mando de quien lanza, y no 
+C 0x691f figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x6922 ¿preparado?
+C 0x6927 preparado
+C 0x692b se ve
+C 0x692f +0x01 postura o figura
+C 0x6933 +0x1E patron de sprite donde va
+C 0x6937 +0x1F figura que tiene
+C 0x693e +0x02 lista de sprites (bajo)
+C 0x6941 +0x03 lista de sprites (alto)
+C 0x6944 +0x04 Y, fraccion
+C 0x6948 +0x05 Y
+C 0x694c +0x06 X, fraccion
+C 0x6950 +0x07 X
+C 0x6954 +0x11 cuenta
+C 0x6962 defensa_tercera_ini: Su sitio
+C 0x6965 corre: Los defensores andan todos a la vez con el mando de quien lanza, y no 
+C 0x6968 figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x696b ¿preparado?
+C 0x6970 preparado
+C 0x6974 se ve
+C 0x6978 +0x01 postura o figura
+C 0x697c +0x1E patron de sprite donde va
+C 0x6980 +0x1F figura que tiene
+C 0x6987 +0x02 lista de sprites (bajo)
+C 0x698a +0x03 lista de sprites (alto)
+C 0x698d +0x04 Y, fraccion
+C 0x6991 +0x05 Y
+C 0x6995 +0x06 X, fraccion
+C 0x6999 +0x07 X
+C 0x699d +0x11 cuenta
+C 0x69ab defensa_corto_ini: Su sitio
+C 0x69ae corre: Los defensores andan todos a la vez con el mando de quien lanza, y no 
+C 0x69b1 figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x69b4 ¿preparado?
+C 0x69b9 preparado
+C 0x69bd se ve
+C 0x69c1 +0x01 postura o figura
+C 0x69c5 +0x1E patron de sprite donde va
+C 0x69c9 +0x1F figura que tiene
+C 0x69d0 +0x02 lista de sprites (bajo)
+C 0x69d3 +0x03 lista de sprites (alto)
+C 0x69d6 +0x04 Y, fraccion
+C 0x69da +0x05 Y
+C 0x69de +0x06 X, fraccion
+C 0x69e2 +0x07 X
+C 0x69e6 +0x11 cuenta
+C 0x69f4 defensa_izquierdo_ini: Su sitio
+C 0x69f7 corre: Los defensores andan todos a la vez con el mando de quien lanza, y no 
+C 0x69fa figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x69fd ¿preparado?
+C 0x6a02 preparado
+C 0x6a06 se ve
+C 0x6a0a +0x01 postura o figura
+C 0x6a0e +0x1E patron de sprite donde va
+C 0x6a12 +0x1F figura que tiene
+C 0x6a19 +0x02 lista de sprites (bajo)
+C 0x6a1c +0x03 lista de sprites (alto)
+C 0x6a1f +0x04 Y, fraccion
+C 0x6a23 +0x05 Y
+C 0x6a27 +0x06 X, fraccion
+C 0x6a2b +0x07 X
+C 0x6a2f +0x11 cuenta
+C 0x6a3d defensa_central_ini: Su sitio
+C 0x6a40 corre: Los defensores andan todos a la vez con el mando de quien lanza, y no 
+C 0x6a43 figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x6a46 ¿preparado?
+C 0x6a4b preparado
+C 0x6a4f se ve
+C 0x6a53 +0x01 postura o figura
+C 0x6a57 +0x1E patron de sprite donde va
+C 0x6a5b +0x1F figura que tiene
+C 0x6a62 +0x02 lista de sprites (bajo)
+C 0x6a65 +0x03 lista de sprites (alto)
+C 0x6a68 +0x04 Y, fraccion
+C 0x6a6c +0x05 Y
+C 0x6a70 +0x06 X, fraccion
+C 0x6a74 +0x07 X
+C 0x6a78 +0x11 cuenta
+C 0x6a86 defensa_derecho_ini: Su sitio
+C 0x6a89 corre: Los defensores andan todos a la vez con el mando de quien lanza, y no 
+C 0x6a8c figura: Pide el dibujo de un defensor, si ha cambiado
+C 0x6a8f ¿preparado?
+C 0x6a94 preparado
+C 0x6a98 se ve
+C 0x6a9c +0x01 postura o figura
+C 0x6aa0 +0x1E patron de sprite donde va
+C 0x6aa4 +0x1F figura que tiene
+C 0x6aab +0x02 lista de sprites (bajo)
+C 0x6aae +0x03 lista de sprites (alto)
+C 0x6ab1 +0x04 Y, fraccion
+C 0x6ab5 +0x05 Y
+C 0x6ab9 +0x06 X, fraccion
+C 0x6abd +0x07 X
+C 0x6ac1 +0x11 cuenta
+C 0x6acf ¿la ha soltado?
+C 0x6ad4 bola_ini: Fuerza y direccion segun lo que se pulse y el lanzador
+C 0x6ad7 bola_mueve: Tuerce, cae y llega
+C 0x6ada ¿preparada?
+C 0x6adf preparada
+C 0x6ae3 se ve
+C 0x6aeb +0x10 lo que se pulsa
+C 0x6aee +0x10 lo que se pulsa
+C 0x6afb suena: A = sonido
+C 0x6b01 +0x02 lista de sprites (bajo)
+C 0x6b04 +0x03 lista de sprites (alto)
+C 0x6b07 +0x05 Y
+C 0x6b19 +0x07 X
+C 0x6b1f +0x07 X
+C 0x6b2f bola_ini1: Mas algo al azar
+C 0x6b37 bola_ini1: Mas algo al azar
+C 0x6b3c azar: Numero al azar
+C 0x6b4b x2
+C 0x6b4c x2
+C 0x6b4e +0x0A velocidad en Y, fraccion
+C 0x6b51 +0x0B velocidad en Y
+C 0x6b55 x2
+C 0x6b57 x2
+C 0x6b5b bola_ini2: Con la direccion que se pulsa
+C 0x6b61 sin acarreo
+C 0x6b64 +0x10 lo que se pulsa
+C 0x6b69 bola_ini4: Y sale su sombra
+C 0x6b70 bola_ini3: Suma el desvio
+C 0x6b76 +0x0C velocidad en X, fraccion
+C 0x6b79 +0x0D velocidad en X
+C 0x6b7c 0x7DE0 sombra de la lanzada: marcas
+C 0x6b80 +0x00 marcas
+C 0x6b8d mando_bola: Hacia donde tuerce la bola en el aire
+C 0x6b92 bola_anda: Avanza, y mira si pasa por la zona
+C 0x6b97 ¿arriba?
+C 0x6b9b bola_tuerce: Resta o suma
+C 0x6ba0 +0x0C velocidad en X, fraccion
+C 0x6ba3 bola_tuerce2: Hacia la derecha
+C 0x6ba6 +0x0C velocidad en X, fraccion
+C 0x6ba9 bola_anda: Avanza, y mira si pasa por la zona
+C 0x6bab +0x0D velocidad en X
+C 0x6bae bola_anda: Avanza, y mira si pasa por la zona
+C 0x6bb1 +0x0C velocidad en X, fraccion
+C 0x6bb4 bola_anda: Avanza, y mira si pasa por la zona
+C 0x6bb6 +0x0D velocidad en X
+C 0x6bb9 mueve: Suma a Y, X y altura sus velocidades
+C 0x6bbc zona_strike: Marca la bola
+C 0x6bbf +0x05 Y
+C 0x6bc5 ¿ya se ha mirado si cae?
+C 0x6bc9 bola_cae2: Baja hasta botar
+C 0x6bcb ¿arriba?
+C 0x6bcf bola_llega: Ya la tiene el receptor
+C 0x6bd1 ¿abajo?
+C 0x6bd5 bola_llega: Ya la tiene el receptor
+C 0x6bdb azar: Numero al azar
+C 0x6be8 bola_llega: Ya la tiene el receptor
+C 0x6bea va a caer
+C 0x6bf2 +0x0A velocidad en Y, fraccion
+C 0x6bf6 +0x0D velocidad en X
+C 0x6bfa +0x0C velocidad en X, fraccion
+C 0x6bfe ¿va a caer?
+C 0x6c02 bola_llega: Ya la tiene el receptor
+C 0x6c04 +0x09 altura
+C 0x6c08 bola_llega: Ya la tiene el receptor
+C 0x6c0a +0x09 altura
+C 0x6c0d bola_llega: Ya la tiene el receptor
+C 0x6c0f 0x7DE0 sombra de la lanzada: marcas
+C 0x6c13 +0x00 marcas
+C 0x6c19 suena: A = sonido
+C 0x6c1c +0x05 Y
+C 0x6c24 +0x09 altura
+C 0x6c29 bola_cuenta2: ¿Ha pasado por la zona?
+C 0x6c2d ¿ha pasado por la zona?
+C 0x6c31 bola_cuenta3: Si ha movido el bate, strike siempre
+C 0x6c35 0x7D00 bateador o bola golpeada: marcas
+C 0x6c39 +0x00 marcas
+C 0x6c3d bola_cuenta4: El resultado, y se acabo la jugada
+C 0x6c42 0xCC04 que ha pasado; en la vista de cerca, el rotulo
+C 0x6c45 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x6c4a 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x6c4d +0x00 marcas
+C 0x6c53 suena: A = sonido
+C 0x6c5b ¿hay bola?
+C 0x6c60 sombra_ini: Se ve
+C 0x6c63 sombra_mueve: Debajo de la bola
+C 0x6c66 ¿preparada?
+C 0x6c6b preparada
+C 0x6c6f se ve
+C 0x6c76 +0x02 lista de sprites (bajo)
+C 0x6c79 +0x03 lista de sprites (alto)
+C 0x6c7d 0x7DC0 bola lanzada: marcas
+C 0x6c81 +0x00 marcas
+C 0x6c85 sombra_mueve2: Si ha botado, el polvo
+C 0x6c87 +0x00 marcas
+C 0x6c8c ¿ha botado?
+C 0x6c90 sombra_mueve3: La sigue
+C 0x6c95 +0x02 lista de sprites (bajo)
+C 0x6c98 +0x03 lista de sprites (alto)
+C 0x6c9c +0x04 Y, fraccion
+C 0x6c9f +0x05 Y
+C 0x6ca2 +0x04 Y, fraccion
+C 0x6ca5 +0x05 Y
+C 0x6ca8 +0x06 X, fraccion
+C 0x6cab +0x07 X
+C 0x6cae +0x06 X, fraccion
+C 0x6cb1 +0x07 X
+C 0x6cbf pelota_ini: Calcula la fuerza, la altura y el rumbo del golpe
+C 0x6cc2 pelota_vuela: Tamano segun la altura, efecto, gravedad y choques
+C 0x6cc5 sigue_bola: Deja la bola entre las lineas 0x18 y 0x25 de la vista
+C 0x6cc8 ¿preparada?
+C 0x6ccd preparada
+C 0x6cd1 se ve
+C 0x6cd5 +0x04 Y, fraccion
+C 0x6cdd +0x06 X, fraccion
+C 0x6ce1 +0x07 X
+C 0x6ce5 0xCC22 postura al soltar el boton
+C 0x6cec pelota_altura: Cuanto sube, segun la parte del bate
+C 0x6cfb x2
+C 0x6cfc x4
+C 0x6cfd x8
+C 0x6d01 pelota_fuerza: Por los jonrones que lleva
+C 0x6d08 0xCC1B bateador: jonrones
+C 0x6d10 x2
+C 0x6d11 x2
+C 0x6d12 pelota_mult1: El bit siguiente
+C 0x6d14 a la ficha siguiente
+C 0x6d15 pelota_mult: Multiplica
+C 0x6d17 x2
+C 0x6d1b pelota_altura: Cuanto sube, segun la parte del bate
+C 0x6d1f +0x11 cuenta
+C 0x6d22 0xCC1A bateador: bit 0 zurdo, bit 1 los dos lados, bit 2 uniforme
+C 0x6d27 0xCC21 golpe: parte del bate
+C 0x6d2a pelota_altura2: Seno y coseno de esa subida
+C 0x6d30 x2
+C 0x6d31 x4
+C 0x6d44 +0x11 cuenta
+C 0x6d4c x2
+C 0x6d4e pelota_mult3: El bit siguiente
+C 0x6d53 pelota_mult2: Por la fuerza
+C 0x6d5b +0x17 velocidad del bote
+C 0x6d5e x2
+C 0x6d60 +0x0E velocidad hacia arriba, fraccion
+C 0x6d63 +0x0F velocidad hacia arriba
+C 0x6d6d +0x11 cuenta
+C 0x6d72 x2
+C 0x6d73 x2
+C 0x6d74 pelota_mult5: El bit siguiente
+C 0x6d76 a la ficha siguiente
+C 0x6d77 pelota_mult4: Por la fuerza
+C 0x6d79 +0x11 cuenta
+C 0x6d81 x2
+C 0x6d82 x4
+C 0x6d83 x8
+C 0x6d84 x16
+C 0x6d85 x2
+C 0x6d8c 0xCC21 golpe: parte del bate
+C 0x6d9f x2
+C 0x6da0 x2
+C 0x6db0 +0x11 cuenta
+C 0x6db8 x2
+C 0x6dba pelota_mult7: El bit siguiente
+C 0x6dbf pelota_mult6: Por el coseno
+C 0x6dc7 +0x0B velocidad en Y
+C 0x6dd7 +0x11 cuenta
+C 0x6ddf x2
+C 0x6de1 pelota_mult9: El bit siguiente
+C 0x6de6 pelota_mult8: Por el seno
+C 0x6dee +0x0D velocidad en X
+C 0x6dfe +0x14 efecto en X, fraccion
+C 0x6e01 +0x15 efecto en X
+C 0x6e05 pelota_efecto: Y en Y, siempre positivo
+C 0x6e0f +0x12 efecto en Y, fraccion
+C 0x6e12 +0x13 efecto en Y
+C 0x6e15 +0x10 cuadros hasta frenar
+C 0x6e19 +0x11 cuenta
+C 0x6e1e +0x09 altura
+C 0x6e23 pelota_tamano: De 16 en 16
+C 0x6e28 pelota_tamano2: Muy alta
+C 0x6e2f pelota_tamano3: Su sprite
+C 0x6e31 +0x11 cuenta
+C 0x6e34 +0x11 cuenta
+C 0x6e44 +0x02 lista de sprites (bajo)
+C 0x6e49 +0x03 lista de sprites (alto)
+C 0x6e4f +0x12 efecto en Y, fraccion
+C 0x6e52 +0x1E velocidad en Y, mas fraccion
+C 0x6e55 +0x0A velocidad en Y, fraccion
+C 0x6e58 +0x13 efecto en Y
+C 0x6e5b +0x0A velocidad en Y, fraccion
+C 0x6e5e +0x0B velocidad en Y
+C 0x6e61 +0x13 efecto en Y
+C 0x6e64 +0x0B velocidad en Y
+C 0x6e6a +0x14 efecto en X, fraccion
+C 0x6e6d +0x1F velocidad en X, mas fraccion
+C 0x6e70 +0x0C velocidad en X, fraccion
+C 0x6e73 +0x15 efecto en X
+C 0x6e76 +0x0C velocidad en X, fraccion
+C 0x6e79 +0x0D velocidad en X
+C 0x6e7c +0x15 efecto en X
+C 0x6e7f +0x0D velocidad en X
+C 0x6e82 +0x11 cuenta
+C 0x6e85 +0x0E velocidad hacia arriba, fraccion
+C 0x6e8a +0x0E velocidad hacia arriba, fraccion
+C 0x6e8d pelota_mueve: Avanza
+C 0x6e8f +0x0F velocidad hacia arriba
+C 0x6e95 +0x18 Y de antes, fraccion
+C 0x6e98 +0x05 Y
+C 0x6e9b +0x19 Y de antes
+C 0x6e9e +0x06 X, fraccion
+C 0x6ea1 +0x1A X de antes, fraccion
+C 0x6ea4 +0x07 X
+C 0x6ea7 +0x1B X de antes
+C 0x6eaa mueve: Suma a Y, X y altura sus velocidades
+C 0x6ead buena_o_falta: Marca la bola de buena
+C 0x6eb0 +0x05 Y
+C 0x6eb5 pelota_acaba: Se acabo
+C 0x6eb8 +0x07 X
+C 0x6ebd pelota_acaba: Se acabo
+C 0x6ec0 +0x09 altura
+C 0x6ec5 pelota_suelo: ¿Que hay debajo?
+C 0x6ec7 +0x08 altura, fraccion
+C 0x6ecb +0x09 altura
+C 0x6ecf valla: A = altura de lo que hay bajo el actor IX
+C 0x6ed7 +0x08 altura, fraccion
+C 0x6eda +0x09 altura
+C 0x6edd pelota_silbido: La altura, para el silbido de la bola
+C 0x6ee4 +0x10 cuadros hasta frenar
+C 0x6ee7 pelota_bota: La mitad de alta que la vez anterior
+C 0x6eed +0x16 velocidad del bote, fraccion
+C 0x6ef0 +0x17 velocidad del bote
+C 0x6ef7 +0x16 velocidad del bote, fraccion
+C 0x6efa +0x17 velocidad del bote
+C 0x6efd +0x0E velocidad hacia arriba, fraccion
+C 0x6f00 +0x0F velocidad hacia arriba
+C 0x6f03 ¿HL = 0?
+C 0x6f05 pelota_frena: Rueda y se frena en Y
+C 0x6f0a pelota_frena: Rueda y se frena en Y
+C 0x6f0c 0x7D20 sombra de la golpeada: marcas
+C 0x6f10 +0x00 marcas
+C 0x6f16 0xD800 altura de la bola, para el sonido; 0xFF, sin bola
+C 0x6f1b suena: A = sonido
+C 0x6f1f +0x0A velocidad en Y, fraccion
+C 0x6f25 +0x0B velocidad en Y
+C 0x6f2b pelota_frena1: Entre 64
+C 0x6f2f +0x1E velocidad en Y, mas fraccion
+C 0x6f32 x2
+C 0x6f37 x2
+C 0x6f3c +0x1E velocidad en Y, mas fraccion
+C 0x6f40 +0x1E velocidad en Y, mas fraccion
+C 0x6f43 +0x0A velocidad en Y, fraccion
+C 0x6f47 +0x0A velocidad en Y, fraccion
+C 0x6f4a +0x0B velocidad en Y
+C 0x6f4e +0x0B velocidad en Y
+C 0x6f51 +0x10 cuadros hasta frenar
+C 0x6f55 pelota_frena2: Y en X
+C 0x6f57 +0x13 efecto en Y
+C 0x6f5b +0x12 efecto en Y, fraccion
+C 0x6f60 +0x0C velocidad en X, fraccion
+C 0x6f66 +0x0D velocidad en X
+C 0x6f6c pelota_frena3: Entre 64
+C 0x6f70 +0x1E velocidad en Y, mas fraccion
+C 0x6f73 x2
+C 0x6f78 x2
+C 0x6f7d +0x1F velocidad en X, mas fraccion
+C 0x6f81 +0x1F velocidad en X, mas fraccion
+C 0x6f84 +0x0C velocidad en X, fraccion
+C 0x6f88 +0x0C velocidad en X, fraccion
+C 0x6f8b +0x0D velocidad en X
+C 0x6f8f +0x0D velocidad en X
+C 0x6f92 +0x10 cuadros hasta frenar
+C 0x6f96 pelota_parada: ¿Ya no se mueve?
+C 0x6f98 +0x15 efecto en X
+C 0x6f9c +0x14 efecto en X, fraccion
+C 0x6fa0 +0x0A velocidad en Y, fraccion
+C 0x6fa3 +0x0B velocidad en Y
+C 0x6fa6 +0x0C velocidad en X, fraccion
+C 0x6fa9 +0x0D velocidad en X
+C 0x6fac +0x0E velocidad hacia arriba, fraccion
+C 0x6faf +0x0F velocidad hacia arriba
+C 0x6fb2 pelota_acaba: Se acabo
+C 0x6fb5 pelota_silbido: La altura, para el silbido de la bola
+C 0x6fb7 ¿ha llegado a la valla?
+C 0x6fbb pelota_choca: Por debajo del borde
+C 0x6fbd +0x05 Y
+C 0x6fc2 pelota_grada: A los lados
+C 0x6fc4 +0x07 X
+C 0x6fc9 pelota_grada: A los lados
+C 0x6fcd pelota_grada: A los lados
+C 0x6fd3 pelota_dentro: Ha caido en la grada
+C 0x6fd5 es falta
+C 0x6fd9 +0x09 altura
+C 0x6fdd pelota_acaba: Se acabo
+C 0x6fe0 +0x09 altura
+C 0x6fe5 pelota_silbido2: Se la pasa al motor de sonido
+C 0x6fe8 0xD800 altura de la bola, para el sonido; 0xFF, sin bola
+C 0x6fec ha llegado a la valla
+C 0x6ff0 +0x09 altura
+C 0x6ff4 pelota_silbido: La altura, para el silbido de la bola
+C 0x6ff9 +0x04 Y, fraccion
+C 0x6ffc +0x19 Y de antes
+C 0x6fff +0x05 Y
+C 0x7002 +0x1A X de antes, fraccion
+C 0x7005 +0x06 X, fraccion
+C 0x7008 +0x1B X de antes
+C 0x700b +0x07 X
+C 0x700f +0x1E velocidad en Y, mas fraccion
+C 0x7015 +0x0A velocidad en Y, fraccion
+C 0x701b +0x0B velocidad en Y
+C 0x7036 +0x1E velocidad en Y, mas fraccion
+C 0x7039 +0x0A velocidad en Y, fraccion
+C 0x703c +0x0B velocidad en Y
+C 0x7040 +0x1F velocidad en X, mas fraccion
+C 0x7046 +0x0C velocidad en X, fraccion
+C 0x704c +0x0D velocidad en X
+C 0x7061 +0x1F velocidad en X, mas fraccion
+C 0x7064 +0x0C velocidad en X, fraccion
+C 0x7067 +0x0D velocidad en X
+C 0x706a +0x0F velocidad hacia arriba
+C 0x706e +0x0E velocidad hacia arriba, fraccion
+C 0x7072 +0x17 velocidad del bote
+C 0x7076 +0x16 velocidad del bote, fraccion
+C 0x707a +0x12 efecto en Y, fraccion
+C 0x707e +0x13 efecto en Y
+C 0x7082 +0x14 efecto en X, fraccion
+C 0x7086 +0x15 efecto en X
+C 0x708a 0x7D20 sombra de la golpeada: marcas
+C 0x708e +0x00 marcas
+C 0x7094 0xD800 altura de la bola, para el sonido; 0xFF, sin bola
+C 0x7099 suena: A = sonido
+C 0x709f 0xD800 altura de la bola, para el sonido; 0xFF, sin bola
+C 0x70a2 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x70a9 0xCC00 marcas: bit 7, ha dado a la bola; bit 6, se acabo la jugada
+C 0x70ac ¿es jonron?
+C 0x70b0 pelota_jonron: Jonron
+C 0x70b2 ¿es falta?
+C 0x70b9 0xCC04 como acaba el golpe: 0 eliminado, 1 falta, 2 jonron
+C 0x70bf 0xCC04 como acaba el golpe: 0 eliminado, 1 falta, 2 jonron
+C 0x70c2 +0x00 marcas
+C 0x70c7 +0x04 Y, fraccion
+C 0x70ca +0x05 Y
+C 0x70cd 0xCD20 camara: Y, fraccion
+C 0x70d1 sin acarreo
+C 0x70d7 sigue_bola2: Por abajo
+C 0x70dc sin acarreo
+C 0x70df sigue_bola4: Con V9958, tambien de lado
+C 0x70e3 sigue_bola3: Dentro
+C 0x70e8 sin acarreo
+C 0x70eb sigue_bola4: Con V9958, tambien de lado
+C 0x70f0 0xCD28 camara: velocidad en Y
+C 0x70f3 0xCC06 0xFF: hay V9958
+C 0x70f7 sigue_msx2: Sin V9958
+C 0x70f9 +0x06 X, fraccion
+C 0x70fc +0x07 X
+C 0x70ff 0xCD22 camara: X, fraccion
+C 0x7103 sin acarreo
+C 0x7109 sigue_bola5: Por la derecha
+C 0x710e sin acarreo
+C 0x7111 sigue_bola7: La velocidad de lado
+C 0x7115 sigue_bola6: Dentro
+C 0x711a sin acarreo
+C 0x711d sigue_bola7: La velocidad de lado
+C 0x7122 0xCD2A camara: velocidad en X
+C 0x7127 0xCD22 camara: X, fraccion
+C 0x712a +0x07 X
+C 0x7131 sigue_msx22: La que toca
+C 0x7135 0xCD23 camara: X
+C 0x715c pelota_sombra_ini: Se ve
+C 0x715f pelota_sombra2: Si se ve la bola
+C 0x7162 ¿preparada?
+C 0x7167 preparada
+C 0x716b se ve
+C 0x7172 +0x02 lista de sprites (bajo)
+C 0x7175 +0x03 lista de sprites (alto)
+C 0x7179 0x7D00 bateador o bola golpeada: marcas
+C 0x717d +0x00 marcas
+C 0x7181 pelota_sombra3: Acaba de botar o chocar
+C 0x7183 +0x00 marcas
+C 0x7188 ¿acaba de botar?
+C 0x718c pelota_sombra4: El polvo se acaba
+C 0x718e ya no: acaba de botar
+C 0x7192 polvo
+C 0x7199 +0x02 lista de sprites (bajo)
+C 0x719c +0x03 lista de sprites (alto)
+C 0x719f +0x09 altura
+C 0x71a2 +0x09 altura
+C 0x71a9 pelota_sombra6: Donde la bola
+C 0x71ab ¿polvo?
+C 0x71af pelota_sombra5: A la altura de lo que haya debajo
+C 0x71b1 +0x11 cuenta
+C 0x71b5 ya no: polvo
+C 0x71bc +0x02 lista de sprites (bajo)
+C 0x71bf +0x03 lista de sprites (alto)
+C 0x71c2 valla: A = altura de lo que hay bajo el actor IX
+C 0x71c5 +0x09 altura
+C 0x71c8 +0x04 Y, fraccion
+C 0x71cb +0x05 Y
+C 0x71ce +0x04 Y, fraccion
+C 0x71d1 +0x05 Y
+C 0x71d4 +0x06 X, fraccion
+C 0x71d7 +0x07 X
+C 0x71da +0x06 X, fraccion
+C 0x71dd +0x07 X

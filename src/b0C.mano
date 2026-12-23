@@ -1,0 +1,9 @@
+# Modulo 0x0C: el bateador de cerca, hombre
+D 0x8000 0x9C00 bateador_derecho1  Siete posturas del bateador derecho: 1024 bytes cada una, 32 sprites de 16x16
+F 0x8000 16
+D 0x9C00 0xA000 sin_usar_a1  Un hueco que no se lee
+F 0x9C00 16
+D 0xA000 0xBC00 bateador_zurdo1  Siete posturas del zurdo
+F 0xA000 16
+D 0xBC00 0xC000 sin_usar_b1  Otro hueco que no se lee
+F 0xBC00 16

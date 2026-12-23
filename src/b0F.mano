@@ -1,0 +1,4 @@
+# Modulo 0x0F: el letrero del jonron
+D 0x8000 0x8200 letrero_jonron  Dieciseis sprites de 16x16, ocho por fila, a la VRAM 0x3800
+F 0x8000 16
+D 0x8200 0xC000 relleno_f  0xE5, como lo deja el formateo

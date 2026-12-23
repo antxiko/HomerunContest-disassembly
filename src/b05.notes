@@ -1,0 +1,8 @@
+# Modulo 0x05: letras y dibujos de los menus
+D 0x8000 0x9C00 letras_dibujo  Letras, cifras y marcos: 256 por 56, a la VRAM 0x8000
+F 0x8000 16
+D 0x9C00 0xA000 relleno5  Ceros
+D 0xA000 0xB400 menus_dibujo  Dibujos del titulo y de los menus: 256 por 40, a la VRAM 0x9C00
+F 0xA000 16
+D 0xB400 0xC000 relleno5b  Ceros
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
