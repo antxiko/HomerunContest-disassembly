@@ -75,6 +75,19 @@ def tira(n, poses, an, al, fondo=HIERBA):
     im.quantize(32, dither=0).save(ruta(n), optimize=True)
 
 
+def lanzadora(nom, z, pal):
+    """La del banco 0x0B, que el juego no lee: la hoja a 3x, y lanzando de las dos formas con la secuencia de b11:667E, diez cuadros por
+    postura (b11:65B3). Los colores son los del equipo HZ, el de la bateadora: no hay paleta suya."""
+    ps = [sobre(*F.lanzador(k, z, 0x0B), pal, HIERBA) for k in range(16)]
+    im = Image.new("RGB", (256, 64), HIERBA)
+    for k, p in enumerate(ps):
+        im.paste(p, (32 * (k % 8), 32 * (k // 8)))
+    im.resize((768, 192), Image.NEAREST).quantize(32, dither=0).save(ruta("lanzadora_%s.png" % nom), optimize=True)
+    for modo, a in (("arriba", 0), ("lado", 8)):
+        fs = [ps[k].resize((160, 160), Image.NEAREST).quantize(32, dither=0) for k in F.by(F.P, 0x667E + a, 8)]
+        fs[0].save(ruta("lanzadora_%s_%s.gif" % (nom, modo)), save_all=True, append_images=fs[1:], duration=[600] + [170] * 6 + [900], loop=0, disposal=1)
+
+
 def jugadores():
     p, q = F.paleta_partido(5, 0), F.paleta_partido(16, 16)
     for nom, k0, un, pal in (("bateador_derecho", 0, 0, p), ("bateador_zurdo", 8, 0, p), ("bateadora_derecha", 16, 1, q)):
@@ -82,7 +95,7 @@ def jugadores():
     tira("bateadora_zurda.png", [sobre(*F.bateadora_zurda(k), q, HIERBA) for k in range(7)], 56, 88)
     for z, nom in ((0, "diestro"), (1, "zurdo")):
         tira("lanzador_%s.png" % nom, [sobre(*F.lanzador(k, z), F.paleta_partido(1, 0), HIERBA) for k in range(16)], 32, 32)
-        tira("lanzadora_%s.png" % nom, [sobre(*F.lanzador(k, z, 0x0B), q, HIERBA) for k in range(16)], 32, 32)
+        lanzadora(nom, z, q)
     im = Image.new("RGB", (20 * 16, 20 * 5), HIERBA)
     for n in range(80):
         a, b = F.figura(n)

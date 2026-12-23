@@ -9,9 +9,19 @@ Hold **STOP** while choosing the mode. The game skips the lists and goes back to
 
 The disk carries a whole bank, number 11, that **the program never reads**: a woman pitcher, right and left-handed, with all her poses and the same uniform as the woman batter.
 
+Pitching, with the same sequence of poses the game uses for the others:
+
+| Right-handed, overarm | Right-handed, sidearm | Left-handed, overarm | Left-handed, sidearm |
+|---|---|---|---|
+| ![Right-handed, overarm](imagenes/lanzadora_diestro_arriba.gif) | ![Right-handed, sidearm](imagenes/lanzadora_diestro_lado.gif) | ![Left-handed, overarm](imagenes/lanzadora_zurdo_arriba.gif) | ![Left-handed, sidearm](imagenes/lanzadora_zurdo_lado.gif) |
+
+Both full sheets, enlarged three times:
+
 ![The right-handed woman pitcher](imagenes/lanzadora_diestro.png)
 
 ![The left-handed woman pitcher](imagenes/lanzadora_zurdo.png)
+
+The drawing comes straight from the disk. **The colours are those of team HZ**, the woman batter's: the game never loads her, so there is no telling which ones were meant for her.
 
 Last but one in the list of pitchers is ひめ (Hime, "princess"), from team HZ, the same as あいどる. But `sube_lanzador` (b11:5909) only checks which arm she throws with, and gives her the man's drawing.
 

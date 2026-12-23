@@ -36,7 +36,7 @@ Siete posturas por lado: guardia, cinco del golpe y la del pelotazo. Son hasta 1
 
 ## El lanzador
 
-No es un sprite: se copia de una hoja de 32 por 32 puntos por postura. Las ocho primeras son por arriba; las otras, de lado.
+No es un sprite: se copia de una hoja de 32 por 32 puntos por postura. De lado usa las ocho primeras, en orden; por arriba, las tres primeras, la 9, la 10, la 11, la 7 y la 8 (b11:667E). Las cinco últimas no se usan.
 
 ![Lanzador diestro](../imagenes/lanzador_diestro.png)
 

@@ -36,7 +36,7 @@ Seven poses per side: stance, five of the swing and the hit by pitch. Up to 17 s
 
 ## The pitcher
 
-Not a sprite: it is copied from a sheet with 32 by 32 pixels per pose. The first eight are overarm; the rest, sidearm.
+Not a sprite: it is copied from a sheet with 32 by 32 pixels per pose. Sidearm uses the first eight, in order; overarm uses the first three, then 9, 10, 11, 7 and 8 (b11:667E). The last five are not used.
 
 ![Right-handed pitcher](imagenes/lanzador_diestro.png)
 

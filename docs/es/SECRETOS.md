@@ -9,9 +9,19 @@ Mantén **STOP** apretada al elegir el modo. El juego se salta las listas y vuel
 
 El disquete lleva un banco entero, el 11, que **el programa no lee nunca**: una lanzadora, diestra y zurda, con todas sus posturas y el mismo uniforme que la bateadora.
 
+Lanzando, con la misma secuencia de posturas que usa el juego con los demás:
+
+| Diestra, por arriba | Diestra, de lado | Zurda, por arriba | Zurda, de lado |
+|---|---|---|---|
+| ![Diestra, por arriba](../imagenes/lanzadora_diestro_arriba.gif) | ![Diestra, de lado](../imagenes/lanzadora_diestro_lado.gif) | ![Zurda, por arriba](../imagenes/lanzadora_zurdo_arriba.gif) | ![Zurda, de lado](../imagenes/lanzadora_zurdo_lado.gif) |
+
+Las dos hojas enteras, ampliadas tres veces:
+
 ![La lanzadora diestra](../imagenes/lanzadora_diestro.png)
 
 ![La lanzadora zurda](../imagenes/lanzadora_zurdo.png)
+
+El dibujo sale tal cual del disquete. **Los colores son los del equipo HZ**, el de la bateadora: el juego no la carga nunca, así que no hay forma de saber cuáles le tocaban.
 
 En la lista de lanzadores, la penúltima es ひめ (Hime, «princesa»), del equipo HZ, el de あいどる. Pero `sube_lanzador` (b11:5909) solo mira con qué brazo lanza, y le pone el dibujo de hombre.
 
